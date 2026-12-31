@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The app's own dark mode decides here, not the phone's. -->
+    <!-- The app's own dark mode decides here, not the phone's.
+         No icon: the app draws its logo itself as it opens. -->
     <style name="LaunchLight" parent="LaunchTheme">
         <item name="android:windowSplashScreenBackground">@android:color/white</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
     </style>
     <style name="LaunchDark" parent="LaunchTheme">
         <item name="android:windowSplashScreenBackground">@android:color/black</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
     </style>
 </resources>

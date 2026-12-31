@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'keyboard.dart';
 import 'screens/home.dart';
+import 'screens/opening.dart';
 import 'screens/setup.dart';
 import 'style.dart';
 
@@ -54,6 +55,13 @@ class _VoiceKeyboardAppState extends State<VoiceKeyboardApp> {
       title: 'Wave Text',
       debugShowCheckedModeBanner: false,
       theme: _model.status?.dark ?? false ? darkTheme : lightTheme,
+      builder: (context, child) => Opening(
+        ready: _model.status != null,
+        page: _model.page,
+        // Setup is always light.
+        shade: _model.status?.setUp ?? false ? context.shade : Shade.light,
+        child: child!,
+      ),
       home: switch (_model.status) {
         null => const Scaffold(),
         KeyboardStatus(setUp: true) => HomeScreen(model: _model),

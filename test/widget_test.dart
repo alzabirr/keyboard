@@ -55,6 +55,13 @@ void main() {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
   }
 
+  /// With full motion the logo comes first, and the page moves in after it.
+  Future<void> afterOpening(WidgetTester tester) async {
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+  }
+
   Future<void> start(WidgetTester tester) async {
     lessMotion(tester);
     await tester.pumpWidget(const VoiceKeyboardApp());
@@ -180,7 +187,7 @@ void main() {
 
   testWidgets('a quick second tap does not skip a page', (tester) async {
     await tester.pumpWidget(const VoiceKeyboardApp());
-    await tester.pump(const Duration(seconds: 1));
+    await afterOpening(tester);
     final at = tester.getCenter(find.text('Get started'));
     await tester.tapAt(at);
     await tester.pump(const Duration(milliseconds: 40));
@@ -211,7 +218,7 @@ void main() {
 
   testWidgets('with full motion every setup page runs and stops cleanly', (tester) async {
     await tester.pumpWidget(const VoiceKeyboardApp());
-    await tester.pump(const Duration(seconds: 1));
+    await afterOpening(tester);
     expect(find.text('Talk instead of typing'), findsOneWidget);
     await tester.tap(find.text('Get started'));
     for (final heading in [
@@ -359,7 +366,7 @@ void main() {
   testWidgets('the bar takes quick taps while its pill is still moving', (tester) async {
     ready();
     await tester.pumpWidget(const VoiceKeyboardApp());
-    await tester.pump(const Duration(seconds: 1));
+    await afterOpening(tester);
     for (final name in ['Settings', 'Language', 'Home', 'Settings']) {
       await tester.tap(tabNamed(name));
       await tester.pump();
