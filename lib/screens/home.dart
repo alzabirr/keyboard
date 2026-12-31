@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../keyboard.dart';
+import '../motion.dart';
 import '../style.dart';
+import 'demo.dart';
 import 'setup.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -91,37 +93,162 @@ class _Home extends StatelessWidget {
       _ => ('Turned off', 'Turn on the bubble or the keyboard to talk again.'),
     };
     return ListView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
       children: [
-        Center(
-          child: DotRing(filled: status.ready ? 36 : 0, icon: status.ready ? Icons.mic_none : Icons.mic_off_outlined),
+        Appear(
+          child: _Hero(
+            on: status.ready,
+            heading: heading,
+            text: text,
+            button: !status.microphone ? 'Allow microphone' : (status.ready ? 'Try it' : null),
+            onPressed: status.microphone ? () => _open(context, const TryScreen()) : model.allowMicrophone,
+          ),
         ),
-        const SizedBox(height: 24),
-        Text(heading, style: title, textAlign: TextAlign.center),
-        const SizedBox(height: 8),
-        Text(text, style: body, textAlign: TextAlign.center),
-        const SizedBox(height: 32),
-        InfoRow(label: 'Language', value: status.language.ownName, onTap: openLanguages),
-        if (!status.bubble)
-          InfoRow(
-            label: 'Floating bubble',
-            value: 'Off. Tap to turn on.',
-            onTap: () => _turnOn(context, model, Way.bubble),
-          ),
-        if (!status.keyboard)
-          InfoRow(
-            label: 'Voice keyboard',
-            value: 'Off. Tap to turn on.',
-            onTap: () => _turnOn(context, model, Way.keyboard),
-          ),
-        const SizedBox(height: 12),
-        if (!status.microphone)
-          FilledButton(onPressed: model.allowMicrophone, child: const Text('Allow microphone'))
-        else if (status.ready)
-          FilledButton(onPressed: () => _open(context, const TryScreen()), child: const Text('Try it')),
+        const SectionLabel('Language'),
+        InfoRow(icon: Icons.language, label: status.language.ownName, value: 'Tap to change', onTap: openLanguages),
+        const SectionLabel('Ways to talk'),
+        _Ways(model: model),
+        const SizedBox(height: 10),
+        InfoRow(
+          icon: Icons.play_circle_outline,
+          label: 'How it works',
+          onTap: () => _open(context, HowScreen(status: status)),
+        ),
       ],
     );
   }
+}
+
+/// The one thing to know when the app opens: can I talk now?
+class _Hero extends StatelessWidget {
+  const _Hero({
+    required this.on,
+    required this.heading,
+    required this.text,
+    required this.button,
+    required this.onPressed,
+  });
+  final bool on;
+  final String heading;
+  final String text;
+  final String? button;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(24)),
+    padding: const EdgeInsets.all(24),
+    child: Column(
+      children: [
+        DotRing(filled: on ? 36 : 0, icon: on ? Icons.mic_none : Icons.mic_off_outlined, size: 190, dark: true),
+        const SizedBox(height: 16),
+        Semantics(
+          header: true,
+          child: Text(
+            heading,
+            style: title.copyWith(color: Colors.white),
+            textAlign: TextAlign.center,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          text,
+          style: body.copyWith(color: const Color(0xFFCFCFCF)),
+          textAlign: TextAlign.center,
+        ),
+        if (button != null) ...[
+          const SizedBox(height: 20),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: ink),
+            onPressed: onPressed,
+            child: Text(button!),
+          ),
+        ],
+      ],
+    ),
+  );
+}
+
+/// Both switches, the same on Home and in Settings.
+class _Ways extends StatelessWidget {
+  const _Ways({required this.model});
+  final KeyboardModel model;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      _WaySwitch(
+        icon: Icons.bubble_chart_outlined,
+        label: 'Floating bubble',
+        text: switch (model.status!) {
+          KeyboardStatus(bubble: true, keyboard: true) => 'Hidden while the voice keyboard is on',
+          KeyboardStatus(bubble: false, bubbleAllowed: true) =>
+            'Off. It still has its Accessibility permission, which you can remove in Android settings.',
+          _ => 'A small microphone beside your own keyboard',
+        },
+        on: model.status!.bubble,
+        onChanged: (on) => on ? _turnOn(context, model, Way.bubble) : model.switchBubble(false),
+      ),
+      _WaySwitch(
+        icon: Icons.keyboard_outlined,
+        label: 'Voice keyboard',
+        text: 'Replaces your keyboard. The bubble hides while it is on.',
+        on: model.status!.keyboard,
+        // Android decides which keyboard is used, so turning off means choosing another one.
+        onChanged: (on) => on ? _turnOn(context, model, Way.keyboard) : model.chooseKeyboard(),
+      ),
+    ],
+  );
+}
+
+/// The demonstration from setup, for one way at a time.
+class HowScreen extends StatefulWidget {
+  const HowScreen({super.key, required this.status});
+  final KeyboardStatus status;
+
+  @override
+  State<HowScreen> createState() => _HowScreenState();
+}
+
+class _HowScreenState extends State<HowScreen> {
+  late Way _way = widget.status.keyboard ? Way.keyboard : Way.bubble;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('How it works')),
+    body: ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        SegmentedButton<Way>(
+          showSelectedIcon: false,
+          style: SegmentedButton.styleFrom(
+            minimumSize: const Size.fromHeight(48),
+            selectedBackgroundColor: ink,
+            selectedForegroundColor: Colors.white,
+          ),
+          segments: const [
+            ButtonSegment(value: Way.bubble, label: Text('Bubble')),
+            ButtonSegment(value: Way.keyboard, label: Text('Keyboard')),
+          ],
+          selected: {_way},
+          onSelectionChanged: (ways) => setState(() => _way = ways.first),
+        ),
+        const SizedBox(height: 20),
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: Demo(key: ValueKey(_way), way: _way, language: widget.status.language),
+          ),
+        ),
+        const SizedBox(height: 20),
+        const Text('✓ keeps the words. ✕ removes only what you just said.', style: body),
+        if (_way == Way.bubble) ...[
+          const SizedBox(height: 8),
+          const Text('Drag the bubble to move it. It remembers its place.', style: body),
+        ],
+      ],
+    ),
+  );
 }
 
 class LanguageList extends StatefulWidget {
@@ -157,17 +284,11 @@ class _LanguageListState extends State<LanguageList> {
           ),
         const SizedBox(height: 16),
         for (final language in found)
-          Semantics(
-            selected: language.code == status.language.code,
-            child: ListTile(
-              minTileHeight: 64,
-              contentPadding: EdgeInsets.zero,
-              shape: const Border(bottom: BorderSide(color: line)),
-              title: Text(language.ownName, style: const TextStyle(fontSize: 18, color: ink)),
-              subtitle: language.name == language.ownName ? null : Text(language.name, style: body),
-              trailing: language.code == status.language.code ? const Icon(Icons.check, color: ink) : null,
-              onTap: () => widget.model.setLanguage(language),
-            ),
+          LanguageCard(
+            name: language.name,
+            ownName: language.ownName,
+            chosen: language.code == status.language.code,
+            onTap: () => widget.model.setLanguage(language),
           ),
         if (found.isEmpty) const Text('No language with that name.', style: body),
       ],
@@ -184,36 +305,17 @@ class _Settings extends StatelessWidget {
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.all(24),
     children: [
-      _WaySwitch(
-        label: 'Floating bubble',
-        text: switch (model.status!) {
-          KeyboardStatus(bubble: true, keyboard: true) => 'Hidden while the voice keyboard is on',
-          KeyboardStatus(bubble: false, bubbleAllowed: true) =>
-            'Off. It still has its Accessibility permission, which you can remove in Android settings.',
-          _ => 'A small microphone beside your own keyboard',
-        },
-        on: model.status!.bubble,
-        onChanged: (on) => on ? _turnOn(context, model, Way.bubble) : model.switchBubble(false),
-      ),
-      _WaySwitch(
-        label: 'Voice keyboard',
-        text: 'Replaces your keyboard. The bubble hides while it is on.',
-        on: model.status!.keyboard,
-        // Android decides which keyboard is used, so turning off means choosing another one.
-        onChanged: (on) => on ? _turnOn(context, model, Way.keyboard) : model.chooseKeyboard(),
-      ),
+      const SectionLabel('General'),
+      InfoRow(icon: Icons.language, label: 'Language', value: model.status!.language.ownName, onTap: openLanguages),
       InfoRow(
+        icon: Icons.mic_none,
         label: 'Microphone',
         value: model.status!.microphone ? 'Allowed' : 'Off. Tap to allow.',
         onTap: model.status!.microphone ? null : model.allowMicrophone,
       ),
-      InfoRow(label: 'Language', value: model.status!.language.ownName, onTap: openLanguages),
-      InfoRow(label: 'Try it', onTap: () => _open(context, const TryScreen())),
-      InfoRow(label: 'Privacy', onTap: () => _open(context, const PrivacyScreen())),
-      InfoRow(
-        label: 'Licenses',
-        onTap: () => showLicensePage(context: context, applicationName: 'Floating Voice'),
-      ),
+      InfoRow(icon: Icons.edit_outlined, label: 'Try it', onTap: () => _open(context, const TryScreen())),
+      const SectionLabel('Ways to talk'),
+      _Ways(model: model),
       if (model.status!.keyboard) ...[
         const SizedBox(height: 20),
         const Text(
@@ -224,34 +326,53 @@ class _Settings extends StatelessWidget {
         const Text('Pick it from the list. Floating Voice stays here if you want it again.', style: body),
         const SizedBox(height: 16),
         OutlinedButton(onPressed: model.chooseKeyboard, child: const Text('Choose keyboard')),
+        const SizedBox(height: 8),
       ],
+      const SectionLabel('Help and privacy'),
+      InfoRow(
+        icon: Icons.play_circle_outline,
+        label: 'See the introduction again',
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (context) => SetupScreen(model: model, onClose: () => Navigator.of(context).pop()),
+          ),
+        ),
+      ),
+      InfoRow(icon: Icons.lock_outline, label: 'Privacy', onTap: () => _open(context, const PrivacyScreen())),
+      InfoRow(
+        icon: Icons.description_outlined,
+        label: 'Licenses',
+        onTap: () => showLicensePage(context: context, applicationName: 'Floating Voice'),
+      ),
+      const SizedBox(height: 8),
+      Text('Version ${model.status!.version}', style: body.copyWith(fontSize: 14)),
     ],
   );
 }
 
 class _WaySwitch extends StatelessWidget {
-  const _WaySwitch({required this.label, required this.text, required this.on, required this.onChanged});
+  const _WaySwitch({
+    required this.icon,
+    required this.label,
+    required this.text,
+    required this.on,
+    required this.onChanged,
+  });
+  final IconData icon;
   final String label;
   final String text;
   final bool on;
   final ValueChanged<bool> onChanged;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: Material(
-      color: card,
-      shape: RoundedRectangleBorder(
-        side: const BorderSide(color: line),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: SwitchListTile(
-        title: Text(label, style: const TextStyle(fontSize: 16, color: ink)),
-        subtitle: Text(text, style: const TextStyle(fontSize: 15, color: muted)),
-        value: on,
-        onChanged: onChanged,
-      ),
+  Widget build(BuildContext context) => RowCard(
+    child: SwitchListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      secondary: Icon(icon, color: ink),
+      title: Text(label, style: const TextStyle(fontSize: 16, color: ink)),
+      subtitle: Text(text, style: const TextStyle(fontSize: 15, color: muted)),
+      value: on,
+      onChanged: onChanged,
     ),
   );
 }
@@ -287,7 +408,7 @@ class TryScreen extends StatelessWidget {
                   textAlignVertical: TextAlignVertical.top,
                   style: const TextStyle(fontSize: 18, height: 1.5),
                   decoration: InputDecoration(
-                    border: const OutlineInputBorder(),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
                     contentPadding: EdgeInsets.all(short ? 8 : 16),
                     hintText: 'Your words appear here',
                     hintStyle: body.copyWith(fontSize: 18),

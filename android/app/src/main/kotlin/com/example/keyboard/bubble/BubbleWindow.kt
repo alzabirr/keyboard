@@ -162,6 +162,9 @@ class BubbleWindow(private val context: Context, private val prefs: Prefs, priva
     private fun button(icon: Int, description: String, padding: Int, action: () -> Unit) = ImageButton(context).apply {
         setImageResource(icon)
         imageTintList = ColorStateList.valueOf(Color.WHITE)
+        // A button's own shadow would be cut off at the window's edge and show as a square.
+        stateListAnimator = null
+        elevation = 0f
         scaleType = ImageView.ScaleType.FIT_CENTER
         setPadding(dp(padding), dp(padding), dp(padding), dp(padding))
         contentDescription = description

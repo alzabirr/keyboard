@@ -47,6 +47,10 @@ class MainActivity : FlutterActivity() {
                     startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                     result.success(null)
                 }
+                "finishSetup" -> {
+                    prefs.setUp = true
+                    result.success(null)
+                }
                 "switchBubble" -> {
                     prefs.bubble = call.arguments == true && prefs.bubbleAgreed
                     BubbleService.update()
@@ -72,9 +76,9 @@ class MainActivity : FlutterActivity() {
         val allowed = isBubbleAllowed()
         // Agreed in a version that did not store it separately.
         if (prefs.bubble) prefs.bubbleAgreed = true
-        if ((selected || prefs.bubble && allowed) && hasMicrophone()) prefs.setUp = true
         return mapOf(
             "setUp" to prefs.setUp,
+            "version" to (packageManager.getPackageInfo(packageName, 0).versionName ?: ""),
             "enabled" to keyboards.enabledInputMethodList.any { it.packageName == packageName },
             "selected" to selected,
             "bubble" to (prefs.bubble && allowed),

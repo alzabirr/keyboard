@@ -16,12 +16,12 @@
 |Check|Result|
 |---|---|
 |`flutter analyze`|PASS, no issues|
-|`flutter test`|PASS, 9 tests|
+|`flutter test`|PASS, 13 tests|
 |Android unit tests|PASS, 20 tests|
 |End-to-end tests in a separate app (`src/androidTest`)|PASS, 38 tests: 20 for the bubble, 16 for the keyboard, 2 in Contacts and Settings search in airplane mode. The full run was one small change earlier (doubled Bengali full stop); 3 of them were repeated on the final build|
 |F1b bubble beside Gboard|PASS in the test app: live words in English and Bengali, ✕, half-typed word kept, cursor inside a word, send while speaking, changed field, hidden in passwords and on the home screen, drag, keyboard unchanged|
 |F1b real microphone from the bubble while another app is open|PASS as a permission check. Android did not mute it, but the emulator's microphone is silent|
-|F0 choice, explanation and Android's Accessibility page|PASS, walked through on the emulator|
+|F0 choice, explanation and Android's Accessibility page|PASS, the new setup was walked through on the emulator for both ways, with motion on and off|
 |Bubble after lock and with the screen turned|PASS|
 |Bubble with other keyboards than Gboard|NOT TESTED|
 |F1 opens in other apps, returns to the previous keyboard|PASS in the test app, our Flutter field and Settings search|
@@ -43,6 +43,8 @@
 |Speed, memory while listening, accuracy with real people|NOT TESTED|
 
 ## Known
+- New setup, Home and Settings: checked on the emulator, not yet on the phone. After this change the 21 main bubble and keyboard tests were repeated, not the other 17.
+- Fixed: a faint square behind the round bubble, from the button's own shadow.
 - Fixed after the owner reported it: turning a switch off in Settings sent the user back to setup. Checked on the emulator, not yet on the phone.
 - Fixed in this round: the bubble kept listening during a phone call, the keyboard could keep listening after the screen went off, a damaged model was never repaired, the bubble covered keys in landscape, Bengali sentences could end in "।.".
 - Fixed: the app could crash a minute after switching to another keyboard. A test now covers it.
@@ -54,7 +56,7 @@
 - The application ID is still `com.example.keyboard`.
 
 ## Next
-M2: the fixed build is on the A142. Try real speech in both languages.
+M2: install the build with the new setup on the A142 with the owner's approval, then try real speech in both languages.
 
 ## Repeat the end-to-end tests
 Use an emulator, since they change its keyboard. `BubbleTest` and `VoiceKeyboardTest` can run at the same time on two emulators (`-e class`). Build both packages, install them, then:

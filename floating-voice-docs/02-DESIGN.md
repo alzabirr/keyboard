@@ -2,7 +2,7 @@
 White, black and dotted circles. One idea everywhere: a ring of dots that fills as setup advances and moves with your voice.
 
 ## Tokens
-Ink #111111. Paper #FFFFFF. Keyboard background #F4F4F4 with top line #D2D2D2. Cards #F7F7F7, border #E2E2E2, radius 10. Control border #8A8A8A. Secondary text #5F5F5F. Dots #7D7D7D.
+Ink #111111. Paper #FFFFFF. Keyboard background #F4F4F4 with top line #D2D2D2. Cards #F7F7F7, border #E2E2E2, radius 14, chosen card black. Control border #8A8A8A. Secondary text #5F5F5F. Dots #7D7D7D.
 Headings use the phone's serif font, everything else its sans. Bengali uses the phone's Bengali font. The drawings used Playfair Display and Inter. Swapping them in later needs only font files. Body 16sp. Touch targets at least 48dp.
 
 ## Dots
@@ -26,9 +26,22 @@ Words appear in the text field itself, underlined until they are final. The keyb
 - The language is changed in the app.
 
 ## App
-Welcome → How do you want to talk? → steps → Home, Languages, Settings, Privacy.
-Keyboard steps: 1 turn on the keyboard, 2 make it your keyboard, 3 allow the microphone. Bubble steps: 1 allow the bubble, with the full explanation, 2 allow the microphone. The ring fills as steps are finished. The app checks the real state whenever it comes back into view.
-Home: ready state, language, microphone, Try it. Setup is shown once, to new users only. After that, Home says when something is off and turns it on in place. The switches in Settings act at once when Android already allows it. Otherwise one page without step numbers explains what is missing and closes by itself.
+Setup, modelled on the flow of the owner's reference video but drawn in our own style:
+1. **Welcome**, black: talk instead of typing, two languages, works without internet. The three pages turn by themselves until touched.
+2. **Say it once**: a moving voice made of dots and the words it becomes.
+3. **Language**, then **bubble or keyboard**.
+4. **How it works**: a drawn phone plays one whole dictation for the chosen way, in the chosen language.
+5. **Your voice stays here**: four promises.
+6. **Permissions**, with numbered drawings of what to look for in Android. Keyboard: turn on, choose, microphone. Bubble: allow, microphone. The full explanation of the bubble opens before Android's page. Steps already done are skipped, and the app checks the real state whenever it comes back into view.
+7. **Give it a try**: a real field that says what to tap next. Can be skipped.
+8. **You're all set**: what to expect.
+
+Five bars at the top show progress. Setup is recorded as finished only at the end. Settings can show it again.
+
+Home: a black card that says whether talking works now, language, both switches, How it works. Settings: general, ways to talk, help and privacy, version. Setup is shown once, to new users only. After that, Home says when something is off and turns it on in place. The switches in Settings act at once when Android already allows it. Otherwise one page without step numbers explains what is missing and closes by itself.
+
+## Motion
+Entering parts fade and rise 14 units in 280 ms, 70 ms apart, with curve (.23, 1, .32, 1). Things that move on screen use (.77, 0, .175, 1). Only setup and the demonstration loop. Tabs, switches and the keyboard do not animate for show. With reduced motion nothing loops or travels, and the demonstration stands still at its most telling moment.
 
 ## Check
 TalkBack labels, 200% text, reduced motion, landscape, and three-button and gesture navigation.

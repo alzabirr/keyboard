@@ -1,6 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The two ways to talk. The user can have either or both.
+enum Way { keyboard, bubble }
+
 class Language {
   const Language(this.code, this.name, this.ownName);
   final String code;
@@ -11,6 +14,7 @@ class Language {
 class KeyboardStatus {
   const KeyboardStatus({
     required this.setUp,
+    required this.version,
     required this.enabled,
     required this.selected,
     required this.bubble,
@@ -22,6 +26,7 @@ class KeyboardStatus {
 
   /// Setup was finished once. It never comes back, even when everything is turned off.
   final bool setUp;
+  final String version;
   final bool enabled;
   final bool selected;
   final bool bubble;
@@ -70,8 +75,13 @@ class KeyboardModel extends ChangeNotifier with WidgetsBindingObserver {
       for (final item in data['languages']! as List)
         Language(item['code'] as String, item['name'] as String, item['ownName'] as String),
     ];
+    // Everything already works when the app opens: this person is not new, setup just was not recorded.
+    final on = data['enabled']! as bool && data['selected']! as bool || data['bubble']! as bool;
+    final known = status == null && on && data['microphone']! as bool;
+    if (known) await _channel.invokeMethod('finishSetup');
     status = KeyboardStatus(
-      setUp: data['setUp']! as bool,
+      setUp: data['setUp']! as bool || known,
+      version: data['version']! as String,
       enabled: data['enabled']! as bool,
       selected: data['selected']! as bool,
       bubble: data['bubble']! as bool,
@@ -85,6 +95,12 @@ class KeyboardModel extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> openKeyboardSettings() => _channel.invokeMethod('openKeyboardSettings');
   Future<void> openBubbleSettings() => _channel.invokeMethod('openBubbleSettings');
+
+  Future<void> finishSetup() async {
+    page.value = null;
+    await _channel.invokeMethod('finishSetup');
+    await refresh();
+  }
 
   Future<void> switchBubble(bool on) async {
     await _channel.invokeMethod('switchBubble', on);
