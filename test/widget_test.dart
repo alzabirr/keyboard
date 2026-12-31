@@ -75,7 +75,7 @@ void main() {
     await tap(tester, 'Next');
     await tap(tester, way);
     await tap(tester, 'Next');
-    expect(find.text('How it works'), findsOneWidget);
+    expect(find.text('See how it works'), findsOneWidget);
     await tap(tester, 'Next');
     expect(find.text('Your voice stays here'), findsOneWidget);
     await tap(tester, 'Next');
@@ -119,12 +119,12 @@ void main() {
     await start(tester);
     await toPermissions(tester, 'Floating bubble');
     expect(find.text('Allow the bubble'), findsOneWidget);
-    await tap(tester, 'Continue');
+    await tap(tester, 'Open settings');
     expect(find.textContaining('Accessibility permission. With it'), findsOneWidget);
     await tap(tester, 'Not now');
     expect(calls, isNot(contains('openBubbleSettings')));
 
-    await tap(tester, 'Continue');
+    await tap(tester, 'Open settings');
     await tap(tester, 'Agree and open settings');
     expect(calls, contains('openBubbleSettings'));
 
@@ -145,12 +145,39 @@ void main() {
     expect(find.text('Your voice stays here'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('How it works'), findsOneWidget);
+    expect(find.text('See how it works'), findsOneWidget);
     await tap(tester, 'Next');
     await tap(tester, 'Next');
     await tap(tester, 'Skip');
     await tap(tester, 'Finish');
     expect(find.text('Ready'), findsOneWidget);
+  });
+
+  testWidgets('permissions can wait, and setup does not claim to be finished', (tester) async {
+    await start(tester);
+    await toPermissions(tester, 'Floating bubble');
+    await tap(tester, 'Not now');
+    expect(find.text('Let it hear you'), findsOneWidget);
+    await tap(tester, 'Not now');
+    expect(find.text('Give it a try'), findsNothing);
+    expect(find.text('You’re all set'), findsNothing);
+    expect(find.text('Almost there'), findsOneWidget);
+    expect(calls, isNot(contains('openBubbleSettings')));
+    expect(calls, isNot(contains('allowMicrophone')));
+    await tap(tester, 'Finish');
+    expect(find.text('Microphone is off'), findsOneWidget);
+  });
+
+  testWidgets('a quick second tap does not skip a page', (tester) async {
+    await tester.pumpWidget(const VoiceKeyboardApp());
+    await tester.pump(const Duration(seconds: 1));
+    final at = tester.getCenter(find.text('Get started'));
+    await tester.tapAt(at);
+    await tester.pump(const Duration(milliseconds: 40));
+    await tester.tapAt(tester.getCenter(find.text('Get started')));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Use it in any app'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('setup goes on where it was when Android closed the app', (tester) async {
@@ -175,17 +202,13 @@ void main() {
   testWidgets('with full motion every setup page runs and stops cleanly', (tester) async {
     await tester.pumpWidget(const VoiceKeyboardApp());
     await tester.pump(const Duration(seconds: 1));
-    // The welcome pages turn by themselves.
-    for (var i = 0; i < 40; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(find.text('Speak Bengali or English'), findsOneWidget);
+    expect(find.text('Talk instead of typing'), findsOneWidget);
     await tester.tap(find.text('Get started'));
     for (final heading in [
-      'Say it once',
+      'Use it in any app',
       'Which language do you speak?',
       'How do you want to talk?',
-      'How it works',
+      'See how it works',
       'Your voice stays here',
     ]) {
       for (var i = 0; i < 24; i++) {
@@ -278,8 +301,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(SwitchListTile, 'Floating bubble'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Accessibility permission'), findsOneWidget);
+    expect(find.text('Allow the bubble'), findsOneWidget);
     expect(find.textContaining('Step'), findsNothing);
+    await tap(tester, 'Open settings');
+    expect(find.textContaining('Accessibility permission'), findsOneWidget);
     phone.addAll({'bubble': true, 'bubbleAllowed': true});
     await resume(tester);
     expect(find.text('Settings'), findsWidgets);

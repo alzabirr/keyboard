@@ -7,6 +7,11 @@ const muted = Color(0xFF5F5F5F);
 const card = Color(0xFFF7F7F7);
 const line = Color(0xFFE2E2E2);
 
+/// Only setup has colour. The app itself stays black and white.
+const lilac = Color(0xFFCFC5F3);
+const lilacDeep = Color(0xFF5A4A9C);
+const lilacSoft = Color(0xFFECE7FB);
+
 const title = TextStyle(fontFamily: 'serif', fontSize: 32, height: 1.2, color: ink);
 const body = TextStyle(fontSize: 16, height: 1.5, color: muted);
 

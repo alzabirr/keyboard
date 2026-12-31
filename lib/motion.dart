@@ -3,8 +3,6 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
-import 'style.dart';
-
 const easeOut = Cubic(.23, 1, .32, 1);
 const easeInOut = Cubic(.77, 0, .175, 1);
 
@@ -93,43 +91,6 @@ class _LoopState extends State<Loop> with SingleTickerProviderStateMixin {
           animation: _controller,
           builder: (context, _) => widget.builder(context, _controller.value * widget.seconds),
         );
-}
-
-/// Dots that open up around something that has just arrived. Plays once.
-class Burst extends StatelessWidget {
-  const Burst({super.key, required this.child});
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => still(context)
-      ? child
-      : TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: 1),
-          duration: const Duration(milliseconds: 1100),
-          builder: (context, t, child) => CustomPaint(
-            foregroundPainter: _BurstPainter(const Interval(.35, 1, curve: easeOut).transform(t)),
-            child: child,
-          ),
-          child: child,
-        );
-}
-
-class _BurstPainter extends CustomPainter {
-  const _BurstPainter(this.t);
-  final double t;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (t == 0 || t == 1) return;
-    final paint = Paint()..color = ink.withValues(alpha: 1 - t);
-    for (var i = 0; i < 12; i++) {
-      final at = Offset.fromDirection(2 * pi * i / 12, size.width * (.47 + .12 * t));
-      canvas.drawCircle(size.center(at), 4 * (1 - t) + 1, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_BurstPainter old) => old.t != t;
 }
 
 /// Becomes true after [delay]. Used to flip a drawn switch once the eye is on it.
