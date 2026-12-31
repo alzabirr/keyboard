@@ -45,7 +45,7 @@ class BubbleWindow(private val context: Context, private val prefs: Prefs, priva
         WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
         PixelFormat.TRANSLUCENT,
-    ).apply { title = "Floating Voice bubble" }
+    ).apply { title = "Wave Text bubble" }
 
     @SuppressLint("ClickableViewAccessibility") // a touch that is not a drag becomes performClick
     fun showMicrophone(language: Language) = show {

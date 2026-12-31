@@ -1,7 +1,7 @@
-# Floating Voice • talk instead of typing on Android
+# Wave Text • talk instead of typing on Android
 Revision 5 • 31 December 2026 • Working title only
 
-Floating Voice offers two ways to talk, and the user picks one or both:
+Wave Text offers two ways to talk, and the user picks one or both:
 - **Floating bubble**: keep your own keyboard. A small microphone appears when you tap a text field.
 - **Voice keyboard**: a keyboard with a microphone and no letter keys.
 

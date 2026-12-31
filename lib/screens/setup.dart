@@ -272,7 +272,7 @@ class _PermissionPage extends StatelessWidget {
     ),
     (_Step.pick, _) => StepPage(
       heading: 'Make it your keyboard',
-      text: 'Choose Floating Voice from the list. You can switch back to your other keyboard at any time.',
+      text: 'Choose Wave Text from the list. You can switch back to your other keyboard at any time.',
       art: const _PickArt(),
       button: 'Choose keyboard',
       onPressed: model.chooseKeyboard,
@@ -283,8 +283,8 @@ class _PermissionPage extends StatelessWidget {
           'Android warns that a keyboard could collect what you type. '
           'This one has no internet access and keeps nothing.',
       art: const _Guide([
-        ('Find Floating Voice in the list', _Drawn('Floating Voice')),
-        ('Switch it on', _Drawn('Floating Voice', turnsOn: true)),
+        ('Find Wave Text in the list', _Drawn('Wave Text')),
+        ('Switch it on', _Drawn('Wave Text', turnsOn: true)),
         ('Come back here', null),
       ]),
       button: 'Open Android settings',
@@ -294,8 +294,8 @@ class _PermissionPage extends StatelessWidget {
       heading: 'Allow the bubble',
       text: 'It needs Android’s Accessibility permission to appear beside your keyboard and type for you.',
       art: const _Guide([
-        ('Open Floating Voice bubble in the list', _Drawn('Floating Voice bubble')),
-        ('Switch it on', _Drawn('Use Floating Voice bubble', turnsOn: true)),
+        ('Open Wave Text bubble in the list', _Drawn('Wave Text bubble')),
+        ('Switch it on', _Drawn('Use Wave Text bubble', turnsOn: true)),
         ('Leave the shortcut off and come back here', null),
       ]),
       button: model.status!.bubbleAllowed ? 'Turn on' : 'Continue',
@@ -318,7 +318,7 @@ class _Consent extends StatelessWidget {
         Semantics(header: true, child: const Text('What the bubble can see', style: title)),
         const SizedBox(height: 16),
         const Text(
-          'The bubble uses Android\'s Accessibility permission. With it, Android tells Floating Voice when you are in '
+          'The bubble uses Android\'s Accessibility permission. With it, Android tells Wave Text when you are in '
           'a text field, what kind of field it is and where the cursor is, and lets it type the words you speak.\n\n'
           'It reads only the few characters next to the cursor, and never the rest of the screen or password fields. '
           'Nothing is saved or sent anywhere.\n\n'
@@ -800,7 +800,7 @@ class _PickArt extends StatelessWidget {
       delay: const Duration(milliseconds: 1300),
       builder: (context, picked) => Column(
         children: [
-          for (final (name, on) in [('Your other keyboard', !picked), ('Floating Voice', picked)])
+          for (final (name, on) in [('Your other keyboard', !picked), ('Wave Text', picked)])
             RowCard(
               color: on ? ink : card,
               edge: on ? ink : line,

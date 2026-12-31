@@ -3,7 +3,7 @@
     <uses-feature android:name="android.hardware.microphone" android:required="true"/>
 
     <application
-        android:label="Floating Voice"
+        android:label="Wave Text"
         android:allowBackup="false"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
@@ -32,7 +32,7 @@
         <service
             android:name=".ime.VoiceKeyboardService"
             android:exported="true"
-            android:label="Floating Voice"
+            android:label="Wave Text"
             android:permission="android.permission.BIND_INPUT_METHOD">
             <intent-filter>
                 <action android:name="android.view.InputMethod"/>

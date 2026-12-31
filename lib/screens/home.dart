@@ -42,7 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(const ['Floating Voice', 'Languages', 'Settings'][_tab])),
+    appBar: AppBar(title: Text(const ['Wave Text', 'Languages', 'Settings'][_tab])),
     body: switch (_tab) {
       0 => _Home(model: widget.model, openLanguages: () => setState(() => _tab = 1)),
       1 => LanguageList(model: widget.model),
@@ -89,7 +89,7 @@ class _Home extends StatelessWidget {
         'The voice keyboard opens when you tap a text field in any app',
       ),
       KeyboardStatus(ready: true) => ('Ready', 'A small microphone appears when you tap a text field in any app'),
-      KeyboardStatus(microphone: false) => ('Microphone is off', 'Floating Voice needs it to hear you.'),
+      KeyboardStatus(microphone: false) => ('Microphone is off', 'Wave Text needs it to hear you.'),
       _ => ('Turned off', 'Turn on the bubble or the keyboard to talk again.'),
     };
     return ListView(
@@ -323,7 +323,7 @@ class _Settings extends StatelessWidget {
           style: TextStyle(fontFamily: 'serif', fontSize: 22, color: ink),
         ),
         const SizedBox(height: 8),
-        const Text('Pick it from the list. Floating Voice stays here if you want it again.', style: body),
+        const Text('Pick it from the list. Wave Text stays here if you want it again.', style: body),
         const SizedBox(height: 16),
         OutlinedButton(onPressed: model.chooseKeyboard, child: const Text('Choose keyboard')),
         const SizedBox(height: 8),
@@ -342,7 +342,7 @@ class _Settings extends StatelessWidget {
       InfoRow(
         icon: Icons.description_outlined,
         label: 'Licenses',
-        onTap: () => showLicensePage(context: context, applicationName: 'Floating Voice'),
+        onTap: () => showLicensePage(context: context, applicationName: 'Wave Text'),
       ),
       const SizedBox(height: 8),
       Text('Version ${model.status!.version}', style: body.copyWith(fontSize: 14)),

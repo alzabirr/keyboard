@@ -34,7 +34,7 @@ class _VoiceKeyboardAppState extends State<VoiceKeyboardApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'Floating Voice',
+    title: 'Wave Text',
     debugShowCheckedModeBanner: false,
     theme: theme,
     home: ListenableBuilder(
