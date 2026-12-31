@@ -3,13 +3,18 @@ package com.example.keyboard
 import android.content.Context
 import com.example.keyboard.speech.Language
 
-/** Everything the app stores: finished setup, the language, whether the bubble is wanted and where it sits. */
+/** Everything the app stores: finished setup, the language, dark mode, whether the bubble is wanted and where it sits. */
 class Prefs(context: Context) {
     private val store = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
     var language: Language
         get() = Language.of(store.getString("language", null))
         set(value) = store.edit().putString("language", value.code).apply()
+
+    /** Black pages in the app and a black keyboard. */
+    var dark: Boolean
+        get() = store.getBoolean("dark", false)
+        set(value) = store.edit().putBoolean("dark", value).apply()
 
     /** Setup is for new users. Someone who finished it once never sees it again. */
     var setUp: Boolean

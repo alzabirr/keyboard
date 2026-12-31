@@ -15,4 +15,7 @@
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">?android:colorBackground</item>
     </style>
+    <!-- Android 12 and later choose between these two. See values-v31. -->
+    <style name="LaunchLight" parent="LaunchTheme"/>
+    <style name="LaunchDark" parent="LaunchTheme"/>
 </resources>

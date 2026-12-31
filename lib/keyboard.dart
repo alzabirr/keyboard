@@ -22,6 +22,7 @@ class KeyboardStatus {
     required this.microphone,
     required this.language,
     required this.languages,
+    required this.dark,
   });
 
   /// Setup was finished once. It never comes back, even when everything is turned off.
@@ -36,6 +37,9 @@ class KeyboardStatus {
   final bool microphone;
   final Language language;
   final List<Language> languages;
+
+  /// Black pages and a black keyboard.
+  final bool dark;
 
   bool get keyboard => enabled && selected;
 
@@ -89,6 +93,7 @@ class KeyboardModel extends ChangeNotifier with WidgetsBindingObserver {
       microphone: data['microphone']! as bool,
       language: languages.firstWhere((l) => l.code == data['language']),
       languages: languages,
+      dark: data['dark']! as bool,
     );
     notifyListeners();
   }
@@ -116,6 +121,11 @@ class KeyboardModel extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> setLanguage(Language language) async {
     await _channel.invokeMethod('setLanguage', language.code);
+    await refresh();
+  }
+
+  Future<void> setDark(bool on) async {
+    await _channel.invokeMethod('setDark', on);
     await refresh();
   }
 

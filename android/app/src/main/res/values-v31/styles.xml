@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app's own dark mode decides here, not the phone's. -->
+    <style name="LaunchLight" parent="LaunchTheme">
+        <item name="android:windowSplashScreenBackground">@android:color/white</item>
+    </style>
+    <style name="LaunchDark" parent="LaunchTheme">
+        <item name="android:windowSplashScreenBackground">@android:color/black</item>
+    </style>
+</resources>

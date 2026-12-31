@@ -22,6 +22,7 @@ void main() {
       'bubbleAllowed': false,
       'microphone': false,
       'language': 'bn',
+      'dark': false,
       'languages': [
         {'code': 'bn', 'name': 'Bengali', 'ownName': 'বাংলা'},
         {'code': 'en', 'name': 'English', 'ownName': 'English'},
@@ -36,6 +37,7 @@ void main() {
       if (call.method == 'switchBubble') phone['bubble'] = call.arguments as bool;
       if (call.method == 'takePage') return page;
       if (call.method == 'allowMicrophone') phone['microphone'] = true;
+      if (call.method == 'setDark') phone['dark'] = call.arguments as bool;
       if (call.method == 'setLanguage') phone['language'] = call.arguments as String;
       return null;
     });
@@ -66,6 +68,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Finder tabNamed(String name) => find.byWidgetPredicate((w) => w is Tooltip && w.message == name);
+
+  /// The bar at the bottom shows icons, and a name only for the open page.
+  Future<void> openTab(WidgetTester tester, String name) async {
+    await tester.tap(tabNamed(name));
+    await tester.pumpAndSettle();
+  }
+
   /// From the welcome page to the first permission.
   Future<void> toPermissions(WidgetTester tester, String way) async {
     await tap(tester, 'Get started');
@@ -90,7 +100,7 @@ void main() {
     expect(find.text('You’re all set'), findsOneWidget);
     expect(calls, isNot(contains('finishSetup')));
     await tap(tester, 'Finish');
-    expect(find.text('Ready'), findsOneWidget);
+    expect(find.text('Ready when you are'), findsOneWidget);
   }
 
   void ready() => phone.addAll({'enabled': true, 'selected': true, 'microphone': true});
@@ -150,7 +160,7 @@ void main() {
     await tap(tester, 'Next');
     await tap(tester, 'Skip');
     await tap(tester, 'Finish');
-    expect(find.text('Ready'), findsOneWidget);
+    expect(find.text('Ready when you are'), findsOneWidget);
   });
 
   testWidgets('permissions can wait, and setup does not claim to be finished', (tester) async {
@@ -165,7 +175,7 @@ void main() {
     expect(calls, isNot(contains('openBubbleSettings')));
     expect(calls, isNot(contains('allowMicrophone')));
     await tap(tester, 'Finish');
-    expect(find.text('Microphone is off'), findsOneWidget);
+    expect(find.text('I can’t hear you'), findsOneWidget);
   });
 
   testWidgets('a quick second tap does not skip a page', (tester) async {
@@ -190,7 +200,7 @@ void main() {
     ready();
     await start(tester);
     expect(calls, contains('finishSetup')); // Someone from an older version is not new.
-    await tap(tester, 'Settings');
+    await openTab(tester, 'Settings');
     await tester.scrollUntilVisible(find.text('See the introduction again'), 200);
     await tap(tester, 'See the introduction again');
     await tap(tester, 'Get started');
@@ -235,7 +245,7 @@ void main() {
     // Closes by itself.
     await tester.drag(find.byType(ListView), const Offset(0, 2000));
     await tester.pumpAndSettle();
-    expect(find.text('Ready'), findsOneWidget);
+    expect(find.text('Ready when you are'), findsOneWidget);
   });
 
   testWidgets('without the microphone Home asks for it', (tester) async {
@@ -243,25 +253,25 @@ void main() {
     await start(tester);
     phone['microphone'] = false;
     await resume(tester);
-    expect(find.text('Microphone is off'), findsOneWidget);
+    expect(find.text('I can’t hear you'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Allow microphone'), 200);
     await tester.tap(find.text('Allow microphone'));
     await tester.pumpAndSettle();
     expect(phone['microphone'], true);
-    expect(find.text('Microphone is off'), findsNothing);
+    expect(find.text('I can’t hear you'), findsNothing);
   });
 
-  testWidgets('switches in settings never lead back to setup', (tester) async {
+  testWidgets('switches on Home never lead back to setup', (tester) async {
     phone.addAll({'bubble': true, 'bubbleAllowed': true, 'microphone': true, 'enabled': true});
     await start(tester);
-    await tester.tap(find.text('Settings'));
-    await tester.pumpAndSettle();
     final bubble = find.widgetWithText(SwitchListTile, 'Floating bubble');
     final keyboard = find.widgetWithText(SwitchListTile, 'Voice keyboard');
     bool on(Finder tile) => tester.widget<SwitchListTile>(tile).value;
 
     // Off, which leaves nothing on at all, and on again. Twice.
     for (final expected in [false, true, false, true]) {
+      await tester.ensureVisible(bubble);
+      await tester.pumpAndSettle();
       await tester.tap(bubble);
       await tester.pumpAndSettle();
       expect(on(bubble), expected);
@@ -285,7 +295,7 @@ void main() {
     expect(on(keyboard), false);
 
     // Even after a restart with everything off.
-    await tester.tap(find.text('Home'));
+    await tester.drag(find.byType(ListView), const Offset(0, 2000));
     await tester.pumpAndSettle();
     expect(find.text('Turned off'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
@@ -297,17 +307,13 @@ void main() {
   testWidgets('a missing permission is explained without step numbers', (tester) async {
     ready();
     await start(tester);
-    await tester.tap(find.text('Settings'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(SwitchListTile, 'Floating bubble'));
-    await tester.pumpAndSettle();
+    await tap(tester, 'Floating bubble');
     expect(find.text('Allow the bubble'), findsOneWidget);
     expect(find.textContaining('Step'), findsNothing);
     await tap(tester, 'Open settings');
     expect(find.textContaining('Accessibility permission'), findsOneWidget);
     phone.addAll({'bubble': true, 'bubbleAllowed': true});
     await resume(tester);
-    expect(find.text('Settings'), findsWidgets);
     expect(find.text('Hidden while the voice keyboard is on'), findsOneWidget);
   });
 
@@ -318,6 +324,108 @@ void main() {
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
     expect(phone['language'], 'en');
+  });
+
+  testWidgets('dark mode is switched in settings and makes every page black', (tester) async {
+    ready();
+    await start(tester);
+    Color page() => tester
+        .widget<Material>(find.descendant(of: find.byType(Scaffold).last, matching: find.byType(Material)).first)
+        .color!;
+    await openTab(tester, 'Settings');
+    expect(page(), Colors.white);
+    expect(find.textContaining('keyboard is on'), findsNothing);
+    await tap(tester, 'Dark mode');
+    expect(phone['dark'], true);
+    for (final name in ['Home', 'Language', 'Settings']) {
+      await openTab(tester, name);
+      expect(page(), Colors.black);
+    }
+    for (final name in ['Try it', 'How it works', 'Privacy']) {
+      await tap(tester, name);
+      expect(page(), Colors.black);
+      // No black words on black.
+      for (final text in tester.widgetList<RichText>(find.byType(RichText))) {
+        final color = text.text.style?.color;
+        if (color != null) expect(color, isNot(const Color(0xFF111111)), reason: text.text.toPlainText());
+      }
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+    }
+    await tap(tester, 'Dark mode');
+    expect(page(), Colors.white);
+  });
+
+  testWidgets('the bar takes quick taps while its pill is still moving', (tester) async {
+    ready();
+    await tester.pumpWidget(const VoiceKeyboardApp());
+    await tester.pump(const Duration(seconds: 1));
+    for (final name in ['Settings', 'Language', 'Home', 'Settings']) {
+      await tester.tap(tabNamed(name));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 90));
+    }
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Dark mode'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('no page of the app shows Bengali letters', (tester) async {
+    ready();
+    await start(tester);
+    final bengali = find.textContaining(RegExp('[\u0980-\u09FF]'), findRichText: true);
+    for (final name in ['Home', 'Language', 'Settings']) {
+      await openTab(tester, name);
+      expect(bengali, findsNothing);
+    }
+    await tap(tester, 'How it works');
+    expect(bengali, findsNothing);
+    await tap(tester, 'Keyboard');
+    expect(bengali, findsNothing);
+  });
+
+  testWidgets('the bar tells a screen reader every page and which one is open', (tester) async {
+    final handle = tester.ensureSemantics();
+    ready();
+    await start(tester);
+    for (final open in ['Language', 'Settings', 'Home']) {
+      await openTab(tester, open);
+      for (final name in ['Home', 'Language', 'Settings']) {
+        final tab = find.descendant(of: find.byType(SafeArea).last, matching: find.bySemanticsLabel(name));
+        expect(tab, findsOneWidget);
+        expect(tester.getSemantics(tab), isSemantics(isButton: true, isSelected: name == open, hasTapAction: true));
+        expect(tester.getSize(tabNamed(name)).width, greaterThanOrEqualTo(48));
+      }
+    }
+    handle.dispose();
+  });
+
+  testWidgets('with full motion every page of the app runs and stops cleanly', (tester) async {
+    ready();
+    await tester.pumpWidget(const VoiceKeyboardApp());
+    Future<void> watch() async {
+      for (var i = 0; i < 24; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+    }
+
+    await watch();
+    for (final name in ['Language', 'Settings']) {
+      await tester.tap(tabNamed(name));
+      await watch();
+    }
+    for (final page in ['How it works', 'Privacy']) {
+      await tester.ensureVisible(find.text(page));
+      await tester.pump();
+      await tester.tap(find.text(page));
+      await watch();
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pump(); // starts the way back
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('screens fit a small phone with 200% text', (tester) async {
@@ -333,10 +441,19 @@ void main() {
       await resume(tester);
     }
     await tryAndFinish(tester);
-    for (final tab in [Icons.tune, Icons.language]) {
-      await tester.tap(find.byIcon(tab).last);
-      await tester.pumpAndSettle();
+    for (final tab in ['Home', 'Language', 'Settings']) {
+      await openTab(tester, tab);
       await tester.drag(find.byType(ListView), const Offset(0, -3000));
+      await tester.pumpAndSettle();
+    }
+    for (final page in ['Try it', 'How it works', 'Privacy']) {
+      await tester.drag(find.byType(ListView), const Offset(0, 3000));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text(page), 100, scrollable: find.byType(Scrollable).first);
+      await tap(tester, page);
+      if (page != 'Try it') await tester.drag(find.byType(ListView), const Offset(0, -3000));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
     }
     expect(tester.takeException(), isNull);

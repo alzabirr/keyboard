@@ -25,24 +25,42 @@ class VoiceKeyboardApp extends StatefulWidget {
 
 class _VoiceKeyboardAppState extends State<VoiceKeyboardApp> {
   late final KeyboardModel _model = KeyboardModel();
+  bool _waiting = true;
+
+  @override
+  void initState() {
+    super.initState();
+    // Nothing is drawn before it is known whether to draw it light or dark.
+    WidgetsBinding.instance.deferFirstFrame();
+    _model.addListener(_showFirstFrame);
+  }
+
+  void _showFirstFrame() {
+    if (_waiting) WidgetsBinding.instance.allowFirstFrame();
+    _waiting = false;
+  }
 
   @override
   void dispose() {
+    _showFirstFrame();
     _model.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: 'Wave Text',
-    debugShowCheckedModeBanner: false,
-    theme: theme,
-    home: ListenableBuilder(
-      listenable: _model,
-      builder: (context, _) => switch (_model.status) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _model,
+    builder: (context, _) => MaterialApp(
+      title: 'Wave Text',
+      debugShowCheckedModeBanner: false,
+      theme: _model.status?.dark ?? false ? darkTheme : lightTheme,
+      home: switch (_model.status) {
         null => const Scaffold(),
         KeyboardStatus(setUp: true) => HomeScreen(model: _model),
-        _ => SetupScreen(model: _model),
+        _ => Theme(
+          data: lightTheme,
+          child: SetupScreen(model: _model),
+        ),
       },
     ),
   );

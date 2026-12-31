@@ -4,7 +4,11 @@ import android.Manifest
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.net.Uri
+import android.os.Build
+import android.os.Bundle
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
 import android.view.inputmethod.InputMethodManager
@@ -20,6 +24,17 @@ class MainActivity : FlutterActivity() {
     private var microphoneAnswer: MethodChannel.Result? = null
     private val keyboards get() = getSystemService(InputMethodManager::class.java)
     private val prefs by lazy { Prefs(this) }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        showDark(prefs.dark)
+    }
+
+    /** What is behind the pages, and what Android shows while the app opens the next time. */
+    private fun showDark(dark: Boolean) {
+        window.setBackgroundDrawable(ColorDrawable(if (dark) Color.BLACK else Color.WHITE))
+        if (Build.VERSION.SDK_INT >= 31) splashScreen.setSplashScreenTheme(if (dark) R.style.LaunchDark else R.style.LaunchLight)
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -38,6 +53,11 @@ class MainActivity : FlutterActivity() {
                 "allowMicrophone" -> allowMicrophone(result)
                 "setLanguage" -> {
                     prefs.language = Language.of(call.arguments as? String)
+                    result.success(null)
+                }
+                "setDark" -> {
+                    prefs.dark = call.arguments == true
+                    showDark(prefs.dark)
                     result.success(null)
                 }
                 "openBubbleSettings" -> {
@@ -85,6 +105,7 @@ class MainActivity : FlutterActivity() {
             "bubbleAllowed" to (prefs.bubbleAgreed && allowed),
             "microphone" to hasMicrophone(),
             "language" to prefs.language.code,
+            "dark" to prefs.dark,
             "languages" to Language.entries.map {
                 mapOf("code" to it.code, "name" to it.englishName, "ownName" to it.ownName)
             },

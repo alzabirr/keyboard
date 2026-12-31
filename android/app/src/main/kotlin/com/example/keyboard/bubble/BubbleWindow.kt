@@ -1,19 +1,23 @@
 package com.example.keyboard.bubble
 
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Paint
+import android.graphics.Outline
 import android.graphics.PixelFormat
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.RippleDrawable
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.ViewOutlineProvider
 import android.view.WindowManager
+import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
@@ -21,8 +25,8 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.example.keyboard.Prefs
 import com.example.keyboard.R
+import com.example.keyboard.WaveView
 import com.example.keyboard.speech.Language
-import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
@@ -37,6 +41,7 @@ class BubbleWindow(private val context: Context, private val prefs: Prefs, priva
     private val windows = context.getSystemService(WindowManager::class.java)
     private val root = FrameLayout(context)
     private var shown = false
+    private var round = false
     private var wave: WaveView? = null
 
     private val params = WindowManager.LayoutParams(
@@ -49,23 +54,55 @@ class BubbleWindow(private val context: Context, private val prefs: Prefs, priva
 
     @SuppressLint("ClickableViewAccessibility") // a touch that is not a drag becomes performClick
     fun showMicrophone(language: Language) = show {
-        addView(button(R.drawable.ic_mic, "Dictate in ${language.englishName}", 15) { actions.onMic() }.apply {
+        addView(button(R.drawable.ic_mic, "Dictate in ${language.englishName}", 18) { actions.onMic() }.apply {
             background = body()
             setOnTouchListener(Dragging())
-        }, FrameLayout.LayoutParams(dp(56), dp(56)))
+        }, FrameLayout.LayoutParams(dp(64), dp(64)))
+        round = true
     }
 
-    fun showRecording(listening: Boolean, canFinish: Boolean) = show {
-        addView(LinearLayout(context).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            background = body()
-            addView(button(R.drawable.ic_close, "Cancel dictation", 16) { actions.onCancel() }, LinearLayout.LayoutParams(dp(56), dp(56)))
-            addView(WaveView(context).also { wave = it; it.listening = listening }, LinearLayout.LayoutParams(dp(104), dp(56)))
-            addView(button(R.drawable.ic_check, "Done", 16) { actions.onDone() }.apply {
-                isEnabled = canFinish
-                alpha = if (canFinish) 1f else 0.35f
-            }, LinearLayout.LayoutParams(dp(56), dp(56)))
-        })
+    fun showRecording(listening: Boolean, canFinish: Boolean) {
+        val opens = shown && round
+        show {
+            addView(LinearLayout(context).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                background = body()
+                addView(button(R.drawable.ic_close, "Cancel dictation", 18) { actions.onCancel() }, LinearLayout.LayoutParams(dp(60), dp(64)))
+                addView(
+                    WaveView(context, 11, Color.WHITE).also { wave = it; it.listening = listening },
+                    LinearLayout.LayoutParams(dp(108), dp(64)),
+                )
+                addView(button(R.drawable.ic_check, "Done", 20, INK, disc()) { actions.onDone() }.apply {
+                    isEnabled = canFinish
+                    alpha = if (canFinish) 1f else 0.35f
+                }, LinearLayout.LayoutParams(dp(64), dp(64)))
+                if (opens) open(this)
+            })
+        }
+    }
+
+    /** The round bubble grows into the capsule, away from the edge it rests at. */
+    private fun open(capsule: View) {
+        if (!ValueAnimator.areAnimatorsEnabled()) return
+        val right = prefs.bubbleOnRight
+        var share = 0f
+        capsule.outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: Outline) {
+                val seen = view.height + ((view.width - view.height) * share).roundToInt()
+                val left = if (right) view.width - seen else 0
+                outline.setRoundRect(left, 0, left + seen, view.height, view.height / 2f)
+            }
+        }
+        capsule.clipToOutline = true
+        ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 260
+            interpolator = PathInterpolator(.23f, 1f, .32f, 1f)
+            addUpdateListener {
+                share = it.animatedValue as Float
+                capsule.invalidateOutline()
+            }
+            start()
+        }
     }
 
     fun showMessage(message: String) = show {
@@ -74,8 +111,8 @@ class BubbleWindow(private val context: Context, private val prefs: Prefs, priva
             textSize = 15f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
-            minHeight = dp(56)
-            setPadding(dp(20), dp(8), dp(20), dp(8))
+            minHeight = dp(64)
+            setPadding(dp(22), dp(8), dp(22), dp(8))
             background = body()
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         })
@@ -100,6 +137,7 @@ class BubbleWindow(private val context: Context, private val prefs: Prefs, priva
 
     private fun show(fill: FrameLayout.() -> Unit) {
         wave = null
+        round = false
         root.removeAllViews()
         root.fill()
         place()
@@ -159,57 +197,35 @@ class BubbleWindow(private val context: Context, private val prefs: Prefs, priva
         }
     }
 
-    private fun button(icon: Int, description: String, padding: Int, action: () -> Unit) = ImageButton(context).apply {
+    private fun button(icon: Int, description: String, padding: Int, colour: Int = Color.WHITE, behind: Drawable? = null, action: () -> Unit) = ImageButton(context).apply {
         setImageResource(icon)
-        imageTintList = ColorStateList.valueOf(Color.WHITE)
+        imageTintList = ColorStateList.valueOf(colour)
         // A button's own shadow would be cut off at the window's edge and show as a square.
         stateListAnimator = null
         elevation = 0f
         scaleType = ImageView.ScaleType.FIT_CENTER
-        setPadding(dp(padding), dp(padding), dp(padding), dp(padding))
         contentDescription = description
-        background = RippleDrawable(ColorStateList.valueOf(0x40FFFFFF), null, null)
+        background = RippleDrawable(ColorStateList.valueOf(if (behind == null) 0x40FFFFFF else 0x20000000), behind, null)
+        // After the background, whose own inset would replace it.
+        setPadding(dp(padding), dp(padding), dp(padding), dp(padding))
         setOnClickListener { action() }
     }
 
     /** Black with a light edge, so it stays visible on dark apps. */
     private fun body() = GradientDrawable().apply {
-        cornerRadius = dp(28).toFloat()
-        setColor(Color.rgb(0x11, 0x11, 0x11))
+        cornerRadius = dp(32).toFloat()
+        setColor(INK)
         setStroke(dp(1), 0x66FFFFFF)
     }
 
+    private fun disc() = InsetDrawable(GradientDrawable().apply {
+        shape = GradientDrawable.OVAL
+        setColor(Color.WHITE)
+    }, dp(8))
+
     private fun dp(value: Int) = (value * context.resources.displayMetrics.density).roundToInt()
-}
 
-/** Recent loudness as columns of dots, newest on the right. */
-private class WaveView(context: Context) : View(context) {
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
-    private val levels = FloatArray(11)
-    private var skip = 0
-    private var peak = 0f
-
-    var listening = false
-
-    fun add(level: Float) {
-        peak = maxOf(peak, level)
-        if (++skip % 2 != 0) return
-        levels.copyInto(levels, 0, 1)
-        levels[levels.lastIndex] = peak
-        peak = 0f
-        invalidate()
-    }
-
-    override fun onDraw(canvas: Canvas) {
-        paint.alpha = if (listening) 255 else 110
-        val step = width / (levels.size + 1f)
-        for (i in levels.indices) {
-            val extra = (levels[i] * 5).roundToInt().coerceAtMost(3)
-            // Fewer dots towards both ends, like the drawing.
-            val most = 3 - (abs(i - levels.size / 2) - 2).coerceAtLeast(0)
-            for (k in -minOf(extra, most)..minOf(extra, most)) {
-                canvas.drawCircle(step * (i + 1), height / 2f + k * step * 0.72f, step * 0.24f, paint)
-            }
-        }
+    private companion object {
+        val INK = Color.rgb(0x11, 0x11, 0x11)
     }
 }

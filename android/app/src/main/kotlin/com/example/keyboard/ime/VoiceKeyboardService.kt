@@ -12,11 +12,11 @@ import android.os.Looper
 import android.provider.Settings
 import android.view.KeyEvent
 import android.view.View
-import android.view.WindowInsetsController
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import com.example.keyboard.MainActivity
 import com.example.keyboard.Prefs
+import com.example.keyboard.R
 import com.example.keyboard.ScreenWatch
 import com.example.keyboard.ime.VoicePanel.State
 import com.example.keyboard.speech.Dictation
@@ -66,16 +66,14 @@ class VoiceKeyboardService : InputMethodService(), VoicePanel.Actions, Dictation
         dictation.destroy()
     }
 
-    override fun onCreateInputView(): View = VoicePanel(this, this).also {
+    override fun onCreateInputView(): View = VoicePanel(this, prefs, this).also {
         panel = it
         showReady()
     }
 
     override fun onWindowShown() {
         super.onWindowShown()
-        // Dark system buttons on the light panel.
-        val light = WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-        window?.window?.insetsController?.setSystemBarsAppearance(light, light)
+        panel?.fitSystemButtons()
     }
 
     override fun onEvaluateFullscreenMode() = false
@@ -267,6 +265,7 @@ class VoiceKeyboardService : InputMethodService(), VoicePanel.Actions, Dictation
                 language = prefs.language,
                 message = blocked ?: message ?: if (canRecord()) null else "Tap the microphone to allow it",
                 dictation = blocked == null,
+                sign = if (FieldRules.kind(inputType()) == FieldKind.NOT_TEXT) R.drawable.ic_mic_off else R.drawable.ic_lock,
                 newLine = FieldRules.acceptsNewLine(inputType()),
             )
         )

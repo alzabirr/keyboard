@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../guide.dart';
+import '../icons.dart';
 import '../keyboard.dart';
 import '../motion.dart';
 import '../style.dart';
@@ -416,7 +417,7 @@ class _Progress extends StatelessWidget {
         IconButton(
           onPressed: onBack,
           tooltip: 'Back',
-          icon: const Icon(Icons.arrow_back, color: ink),
+          icon: const SignIcon(Sign.back, color: ink),
         ),
         Expanded(
           child: Semantics(
@@ -492,9 +493,9 @@ class _Apps extends StatelessWidget {
   final GlobalKey spot;
 
   static const _apps = [
-    ('Messages', Icons.chat_bubble_outline, lilacDeep),
-    ('Email', Icons.mail_outline, ink),
-    ('Notes', Icons.sticky_note_2_outlined, Color(0xFF8E7FD0)),
+    ('Messages', Sign.chat, lilacDeep),
+    ('Email', Sign.mail, ink),
+    ('Notes', Sign.note, Color(0xFF8E7FD0)),
   ];
 
   @override
@@ -517,7 +518,7 @@ class _Apps extends StatelessWidget {
                         width: 32,
                         height: 32,
                         decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(9)),
-                        child: Icon(icon, size: 18, color: Colors.white),
+                        child: SignIcon(icon, size: 18, color: Colors.white),
                       ),
                       const SizedBox(width: 10),
                       Flexible(child: Text(name, style: strong.copyWith(fontSize: 16))),
@@ -667,7 +668,7 @@ class _Dictation extends StatelessWidget {
           decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(27)),
           child: Row(
             children: [
-              const SizedBox(width: 40, child: Icon(Icons.close, color: Colors.white)),
+              const SizedBox(width: 40, child: SignIcon(Sign.close, color: Colors.white)),
               const Expanded(
                 child: SizedBox(height: 32, child: DotWave(columns: 15, color: Colors.white)),
               ),

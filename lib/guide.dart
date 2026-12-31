@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'icons.dart';
 import 'motion.dart';
 import 'style.dart';
 
@@ -404,44 +405,3 @@ void _fill(Canvas canvas, String path, Color color) => canvas.drawPath(_path(pat
 
 final _paths = <String, Path>{};
 Path _path(String data) => _paths[data] ??= drawing(data);
-
-/// Reads the few SVG path commands the drawings here use: M, L, H, V, C, S and Z, and their relative forms.
-Path drawing(String data) {
-  final path = Path();
-  final parts = RegExp(r'[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)').allMatches(data).map((m) => m[0]!).toList();
-  var i = 0;
-  var command = '';
-  var at = Offset.zero, start = Offset.zero, handle = Offset.zero;
-  double number() => double.parse(parts[i++]);
-  while (i < parts.length) {
-    if (RegExp('[a-zA-Z]').hasMatch(parts[i])) command = parts[i++];
-    final from = command == command.toLowerCase() ? at : Offset.zero;
-    Offset point() => from + Offset(number(), number());
-    switch (command.toUpperCase()) {
-      case 'M':
-        at = start = handle = point();
-        path.moveTo(at.dx, at.dy);
-        command = command == 'm' ? 'l' : 'L';
-      case 'L':
-        at = handle = point();
-        path.lineTo(at.dx, at.dy);
-      case 'H':
-        at = handle = Offset(from.dx + number(), at.dy);
-        path.lineTo(at.dx, at.dy);
-      case 'V':
-        at = handle = Offset(at.dx, from.dy + number());
-        path.lineTo(at.dx, at.dy);
-      case 'C' || 'S':
-        final first = command.toUpperCase() == 'C' ? point() : at * 2 - handle;
-        final second = handle = point();
-        at = point();
-        path.cubicTo(first.dx, first.dy, second.dx, second.dy, at.dx, at.dy);
-      case 'Z':
-        path.close();
-        at = handle = start;
-      default:
-        throw FormatException('Unknown path command', command);
-    }
-  }
-  return path;
-}

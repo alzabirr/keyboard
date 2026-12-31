@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../guide.dart';
+import '../icons.dart';
 import '../motion.dart';
 import '../style.dart';
 
@@ -226,7 +227,7 @@ class Choice extends StatelessWidget {
             children: [
               Expanded(child: Text(name, style: strong)),
               const SizedBox(width: 12),
-              chosen ? const Tick(size: 28) : const Icon(Icons.radio_button_off, size: 28, color: Color(0xFF8A8A8A)),
+              chosen ? const Tick(size: 28) : const SignIcon(Sign.circle, size: 28, color: Color(0xFF8A8A8A)),
             ],
           ),
         ),
@@ -235,9 +236,6 @@ class Choice extends StatelessWidget {
   );
 }
 
-const heading = TextStyle(fontSize: 27, height: 1.2, letterSpacing: -.5, fontWeight: FontWeight.w700, color: ink);
-const strong = TextStyle(fontSize: 18, height: 1.3, fontWeight: FontWeight.w600, color: ink);
-
 class Tick extends StatelessWidget {
   const Tick({super.key, required this.size, this.color = ink, this.mark = Colors.white});
   final double size;
@@ -245,7 +243,7 @@ class Tick extends StatelessWidget {
   final Color mark;
 
   @override
-  Widget build(BuildContext context) => _Disc(size: size, color: color, icon: Icons.check_rounded, mark: mark);
+  Widget build(BuildContext context) => _Disc(size: size, color: color, icon: Sign.check, mark: mark);
 }
 
 class Mic extends StatelessWidget {
@@ -253,14 +251,14 @@ class Mic extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => _Disc(size: size, color: ink, icon: Icons.mic_none, mark: Colors.white);
+  Widget build(BuildContext context) => _Disc(size: size, color: ink, icon: Sign.mic, mark: Colors.white);
 }
 
 class _Disc extends StatelessWidget {
   const _Disc({required this.size, required this.color, required this.icon, required this.mark});
   final double size;
   final Color color;
-  final IconData icon;
+  final Sign icon;
   final Color mark;
 
   @override
@@ -268,7 +266,7 @@ class _Disc extends StatelessWidget {
     width: size,
     height: size,
     decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-    child: Icon(icon, size: size * .62, color: mark),
+    child: SignIcon(icon, size: size * .62, color: mark),
   );
 }
 
@@ -304,15 +302,17 @@ class Written extends StatelessWidget {
 
 /// The app's logo, the same line as its icon.
 class Logo extends StatelessWidget {
-  const Logo({super.key, required this.width});
+  const Logo({super.key, required this.width, this.color = ink});
   final double width;
+  final Color color;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(size: Size(width, width * 50 / 71), painter: const _LogoPainter());
+  Widget build(BuildContext context) => CustomPaint(size: Size(width, width * 50 / 71), painter: _LogoPainter(color));
 }
 
 class _LogoPainter extends CustomPainter {
-  const _LogoPainter();
+  const _LogoPainter(this.color);
+  final Color color;
 
   static final _line =
       drawing(
@@ -333,7 +333,7 @@ class _LogoPainter extends CustomPainter {
       ..drawPath(
         _line,
         Paint()
-          ..color = ink
+          ..color = color
           ..style = PaintingStyle.stroke
           ..strokeWidth = 8.4
           ..strokeCap = StrokeCap.round
@@ -342,5 +342,5 @@ class _LogoPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_LogoPainter old) => false;
+  bool shouldRepaint(_LogoPainter old) => old.color != color;
 }
