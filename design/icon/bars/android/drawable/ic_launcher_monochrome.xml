@@ -1,8 +1,0 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <!-- Two thirds: a launcher shows only the middle 72 of 108. -->
-    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.6667" android:scaleY="0.6667">
-        <path android:pathData="M21 41V51M34 33V59M47 38V54M60 57V35H67A20 20 0 0 1 67 75H21" android:strokeColor="#FFFFFF" android:strokeWidth="8"
-            android:strokeLineCap="round" android:strokeLineJoin="round" />
-    </group>
-</vector>
