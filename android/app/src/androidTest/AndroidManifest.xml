@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Stands in for "another app": its own package and process. -->
+        <activity android:name="com.example.keyboard.host.HostActivity" android:exported="true"
+            android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar"/>
+    </application>
+</manifest>

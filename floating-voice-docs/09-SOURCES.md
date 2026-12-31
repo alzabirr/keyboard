@@ -1,0 +1,11 @@
+# Sources
+- https://developer.android.com/develop/ui/views/touch-and-input/creating-input-method
+- https://developer.android.com/reference/android/inputmethodservice/InputMethodService
+- https://developer.android.com/reference/android/view/inputmethod/InputConnection
+- https://developer.android.com/reference/android/accessibilityservice/InputMethod
+- https://support.google.com/googleplay/android-developer/answer/10964491
+- https://developer.android.com/reference/android/media/AudioRecord
+- https://support.google.com/googleplay/android-developer/answer/10144311
+- https://github.com/dkaraush/tinyasr
+- https://huggingface.co/TelegramMessenger/TinyASR
+- https://github.com/snakers4/silero-vad

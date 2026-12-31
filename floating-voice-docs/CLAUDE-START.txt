@@ -1,0 +1,3 @@
+Read START-HERE.md, then 01 to 09 and STATUS.md. Build the voice keyboard and floating bubble described there, in this Flutter project. Ignore archive-revision-2 except as history.
+
+Continue with the first unfinished milestone in 08-DELIVERY.md. Keep the rules in 01, 03 and 06. Use dummy text, never log speech or text, never send a message, and never present sample text as real recognition. Run the checks in 08, record honest results in STATUS.md, and stop for review. Do not push or publish.

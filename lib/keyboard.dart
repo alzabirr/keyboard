@@ -1,0 +1,112 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+class Language {
+  const Language(this.code, this.name, this.ownName);
+  final String code;
+  final String name;
+  final String ownName;
+}
+
+class KeyboardStatus {
+  const KeyboardStatus({
+    required this.setUp,
+    required this.enabled,
+    required this.selected,
+    required this.bubble,
+    required this.bubbleAllowed,
+    required this.microphone,
+    required this.language,
+    required this.languages,
+  });
+
+  /// Setup was finished once. It never comes back, even when everything is turned off.
+  final bool setUp;
+  final bool enabled;
+  final bool selected;
+  final bool bubble;
+
+  /// The user agreed and Android allows it, so the bubble needs only its switch.
+  final bool bubbleAllowed;
+  final bool microphone;
+  final Language language;
+  final List<Language> languages;
+
+  bool get keyboard => enabled && selected;
+
+  /// Either way of talking is enough.
+  bool get ready => (keyboard || bubble) && microphone;
+}
+
+/// The phone's real keyboard state. Nothing here is assumed or remembered.
+class KeyboardModel extends ChangeNotifier with WidgetsBindingObserver {
+  KeyboardModel() {
+    WidgetsBinding.instance.addObserver(this);
+    _channel.setMethodCallHandler((call) async {
+      if (call.method == 'pageWaiting') await takePage();
+    });
+    refresh();
+    takePage();
+  }
+
+  static const _channel = MethodChannel('voice_keyboard');
+
+  KeyboardStatus? status;
+
+  /// Page the keyboard asked for: "languages" or "microphone".
+  final page = ValueNotifier<String?>(null);
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) refresh();
+  }
+
+  Future<void> takePage() async => page.value = await _channel.invokeMethod<String>('takePage');
+
+  Future<void> refresh() async {
+    final data = await _channel.invokeMapMethod<String, Object?>('status');
+    if (data == null) return;
+    final languages = [
+      for (final item in data['languages']! as List)
+        Language(item['code'] as String, item['name'] as String, item['ownName'] as String),
+    ];
+    status = KeyboardStatus(
+      setUp: data['setUp']! as bool,
+      enabled: data['enabled']! as bool,
+      selected: data['selected']! as bool,
+      bubble: data['bubble']! as bool,
+      bubbleAllowed: data['bubbleAllowed']! as bool,
+      microphone: data['microphone']! as bool,
+      language: languages.firstWhere((l) => l.code == data['language']),
+      languages: languages,
+    );
+    notifyListeners();
+  }
+
+  Future<void> openKeyboardSettings() => _channel.invokeMethod('openKeyboardSettings');
+  Future<void> openBubbleSettings() => _channel.invokeMethod('openBubbleSettings');
+
+  Future<void> switchBubble(bool on) async {
+    await _channel.invokeMethod('switchBubble', on);
+    await refresh();
+  }
+
+  Future<void> chooseKeyboard() => _channel.invokeMethod('chooseKeyboard');
+
+  Future<void> allowMicrophone() async {
+    await _channel.invokeMethod('allowMicrophone');
+    await refresh();
+  }
+
+  Future<void> setLanguage(Language language) async {
+    await _channel.invokeMethod('setLanguage', language.code);
+    await refresh();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    page.dispose();
+    super.dispose();
+  }
+}

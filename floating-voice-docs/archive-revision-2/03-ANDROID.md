@@ -1,0 +1,22 @@
+# Android architecture and feasibility gates
+Proposed prototype floor API 33, physical arm64. This is a platform experiment. Verify SDK signatures and Google Play policy before shipping.
+
+Flutter companion (setup, test pad, settings) ↔ MethodChannel ↔ Kotlin preferences and status. Native service runs independently of Flutter activity. Accessibility input callbacks → eligible editor token → small floating window → explicit tap → microphone gate → AudioRecord worker → JNI/TinyASR → checked write on main thread. One capture owner across pad and overlay.
+
+## First experiment: minimum access
+Use Kotlin AccessibilityService protected by android.permission.BIND_ACCESSIBILITY_SERVICE with system intent filter and service metadata. Request flagInputMethodEditor for API 33+ in accessibility XML. Implement the framework accessibility InputMethod via onCreateInputMethod, receiving onStartInput, onFinishInput and onUpdateSelection. This is android.accessibilityservice.InputMethod, not a replacement InputMethodService. Validate callbacks with Gboard still selected. Use only required metadata. No view-tree traversal, text event collection, screenshots, touch exploration, gesture injection, key filtering or reading surrounding text. Do not request broad window retrieval as a shortcut.
+
+Use TYPE_ACCESSIBILITY_OVERLAY only while the user-enabled service is connected and only for its disclosed dictation controls. Keep a wrap-content, non-focusable, touchable window with touches outside the controls passed through normally. Never request a second global overlay permission by default. This window does not grant microphone access or editor access. Remove immediately on ineligible state. If focus cannot be determined without broader privileges, mark the host unsupported.
+
+## Write transaction
+1. Increment an editor generation on every start, restart, finish, service change and lock. Keep only the session ID, generation, minimal editor metadata and selection positions in RAM. No host text. Block null, non-text, password, web password, visible password, unknown, no-personalized-learning and sensitive contexts. Block selected ranges, missing cursor metadata or active composing spans. Metadata is not infallible.
+2. On tap snapshot the generation and collapsed cursor. Invalidate if selection, composing state, target or eligibility changes. If host callbacks are insufficient, fail closed. Never locate a new editor for a pending result.
+3. Partial and final ASR events stay private until an explicit checkmark. In a single serialized step consume the job token, verify current editor, visibility, unlocked state, unchanged generation and cursor, then use the current AccessibilityInputConnection.commitText(finalText, 1, null) after validating pinned SDK signature. This method returns void. Log no text. Dispatch is not proof of insertion.
+4. Never send Enter, invoke editor actions, click buttons, write the whole field or retry automatically. Validate actual insertion using a dummy test editor and human review. Discard on uncertainty. Reject hosts that cannot reliably signal changes.
+
+## Microphone gate
+RECORD_AUDIO requires user consent. A visible overlay is not a visible Activity. Do not assume a background microphone service can start on tap. Test lawful capture with the actual OS, target SDK and service state, including audio silencing and rejection. Evaluate a microphone foreground service only where Android permits it, with FOREGROUND_SERVICE, FOREGROUND_SERVICE_MICROPHONE where applicable, microphone service type, visible notification and immediate Stop. Document the exact permitted launch path. Never keep a permanent microphone service alive to evade restrictions.
+If capture cannot start, offer an explicit user-opened foreground test pad via normal app navigation. Opening another activity invalidates the old target. Allow explicit Copy there with a clipboard warning and manual paste, never silently restore focus. Report floating mode blocked. Handle exceptions, busy mic, interruption, revocation, shutdown and process death. No boot restart.
+
+## Suggested files
+lib/setup, lib/practice, lib/settings, lib/platform. Kotlin packages overlay, access, capture and speech. android/app/src/main/cpp for JNI and CMake. android/app/src/main/assets/asr for one bundled copy. No hardcoded production application ID. Separate setup and editor policy tests from speech tests.
