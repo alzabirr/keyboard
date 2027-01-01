@@ -31,6 +31,7 @@ class BubbleService : AccessibilityService(), Dictation.Listener, BubbleWindow.A
     private lateinit var prefs: Prefs
     private lateinit var dictation: Dictation
     private lateinit var window: BubbleWindow
+    private lateinit var sounds: BubbleSounds
 
     private var phase = Phase.IDLE
     private var fieldOpen = false
@@ -59,6 +60,7 @@ class BubbleService : AccessibilityService(), Dictation.Listener, BubbleWindow.A
         prefs = Prefs(this)
         dictation = Dictation(this, this)
         window = BubbleWindow(this, prefs, this)
+        sounds = BubbleSounds(this)
         running = this
         screen.start()
         refresh() // a field may already be open
@@ -72,6 +74,7 @@ class BubbleService : AccessibilityService(), Dictation.Listener, BubbleWindow.A
             main.removeCallbacksAndMessages(null)
             window.hide()
             dictation.destroy()
+            sounds.release()
         }
         super.onDestroy()
     }
@@ -144,6 +147,7 @@ class BubbleService : AccessibilityService(), Dictation.Listener, BubbleWindow.A
         main.removeCallbacks(release)
         main.removeCallbacks(showMic)
         phase = Phase.PREPARING
+        sounds.open()
         window.showRecording(listening = false, canFinish = false)
         dictation.start(prefs.language)
     }
@@ -151,6 +155,7 @@ class BubbleService : AccessibilityService(), Dictation.Listener, BubbleWindow.A
     override fun onCancel() {
         write(head)
         reset()
+        sounds.close()
         refresh()
     }
 
@@ -160,6 +165,7 @@ class BubbleService : AccessibilityService(), Dictation.Listener, BubbleWindow.A
         phase = Phase.FINISHING
         window.showRecording(listening = false, canFinish = false)
         dictation.stop()
+        sounds.close()
     }
 
     // Dictation

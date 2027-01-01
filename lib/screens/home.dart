@@ -748,7 +748,7 @@ class TryScreen extends StatelessWidget {
                     enabledBorder: edge(context.shade.soft),
                     focusedBorder: edge(context.shade.ink),
                     contentPadding: EdgeInsets.all(short ? 8 : 22),
-                    hintText: 'Tap the microphone and speak',
+                    hintText: 'Tap here, then speak',
                     hintMaxLines: 3,
                     hintStyle: context.shade.body.copyWith(fontSize: short ? 18 : 22),
                   ),

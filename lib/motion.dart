@@ -127,6 +127,58 @@ class _LaterState extends State<Later> {
   Widget build(BuildContext context) => widget.builder(context, _now);
 }
 
+/// The voice as a flowing wave, as in the bubble.
+class LineWave extends StatelessWidget {
+  const LineWave({super.key, required this.color});
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Loop(
+    seconds: 2 * pi,
+    rest: 1,
+    builder: (context, time) => CustomPaint(painter: _LinePainter(color, time)),
+  );
+}
+
+class _LinePainter extends CustomPainter {
+  const _LinePainter(this.color, this.time);
+  final Color color;
+  final double time;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // A pause now and then, when the line lies still.
+    double loud(double t) => max(0, sin(t * 2) + .7) / 1.7 * (sin(t * 7) * .3 + .7);
+    // Height, distance behind, strength and width. The strong line last, on top.
+    for (final (tall, behind, strength, width) in const [
+      (.4, 1.1, .24, 1.2),
+      (.7, .55, .45, 1.4),
+      (1.0, 0.0, 1.0, 2.3),
+    ]) {
+      final path = Path();
+      for (var i = 0; i <= 60; i++) {
+        final u = i / 60;
+        // It starts in the middle and runs out to both ends.
+        final swell = loud(time - (2 * u - 1).abs() * .25) * tall * pow(max(0.0, sin(pi * u)), 1.4);
+        final y = size.height * (.5 - .5 * swell * sin(2 * pi * 2.2 * (u - .5) - time * 8 - behind));
+        i == 0 ? path.moveTo(0, y) : path.lineTo(size.width * u, y);
+      }
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = color.withValues(alpha: strength)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = width
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LinePainter old) => old.time != time || old.color != color;
+}
+
 /// A row of dot columns that moves like a voice.
 class DotWave extends StatelessWidget {
   const DotWave({super.key, required this.columns, required this.color, this.moving = true});

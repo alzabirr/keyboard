@@ -8,7 +8,7 @@ Talk instead of typing on Android. Bengali and English, without the internet.
 
 ## What it does
 
-- **Floating bubble:** keep your own keyboard. Tap a text field and a small microphone appears beside it.
+- **Floating bubble:** keep your own keyboard. Tap a text field and a small bubble with the app’s logo appears beside it.
 - **Voice keyboard:** a keyboard without letter keys, made only for talking.
 - **Live text:** words appear while you speak. ✓ keeps them, ✕ removes only the new words.
 - **Two languages:** Bengali and English.

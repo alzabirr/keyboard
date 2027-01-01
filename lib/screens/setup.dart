@@ -320,7 +320,7 @@ class _PermissionPage extends StatelessWidget {
   Widget build(BuildContext context) => switch ((step, way)) {
     (_Step.microphone, _) => StepPage(
       heading: 'Let it hear you',
-      text: 'It listens only after you tap the microphone.',
+      text: 'It listens only after you tap to talk.',
       pose: Pose.right,
       overlap: 60,
       beside: 124,
@@ -613,7 +613,21 @@ class _MiniScreen extends StatelessWidget {
         ),
         if (way == Way.bubble) ...[
           Positioned(left: 9, bottom: 4, child: _bar(66)),
-          const Positioned(right: 6, bottom: 16, child: Mic(size: 25)),
+          Positioned(
+            right: 6,
+            bottom: 16,
+            child: Container(
+              width: 25,
+              height: 25,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(color: ink, width: 1.5),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Logo(width: 16),
+            ),
+          ),
         ] else
           Positioned(
             left: 0,
@@ -835,7 +849,7 @@ class _TryStepState extends State<_TryStep> {
       text: switch ((done, open)) {
         (true, _) => 'That’s it. When you are finished, tap ✓.',
         (_, true) when widget.status.keyboard => 'Now tap the big microphone and speak.',
-        (_, true) => 'Now tap the small round microphone and speak.',
+        (_, true) => 'Now tap the small Wave Text bubble and speak.',
         _ => 'Tap the microphone and speak.',
       },
       pose: Pose.hear,

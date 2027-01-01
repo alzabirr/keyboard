@@ -7,6 +7,7 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.PixelFormat
+import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
@@ -25,7 +26,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.example.keyboard.Prefs
 import com.example.keyboard.R
-import com.example.keyboard.WaveView
 import com.example.keyboard.speech.Language
 import kotlin.math.hypot
 import kotlin.math.roundToInt
@@ -41,8 +41,9 @@ class BubbleWindow(private val context: Context, private val prefs: Prefs, priva
     private val windows = context.getSystemService(WindowManager::class.java)
     private val root = FrameLayout(context)
     private var shown = false
-    private var round = false
-    private var wave: WaveView? = null
+    private var small = false
+    private var wave: VoiceLine? = null
+    private var done: View? = null
 
     private val params = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
@@ -54,52 +55,63 @@ class BubbleWindow(private val context: Context, private val prefs: Prefs, priva
 
     @SuppressLint("ClickableViewAccessibility") // a touch that is not a drag becomes performClick
     fun showMicrophone(language: Language) = show {
-        addView(button(R.drawable.ic_mic, "Dictate in ${language.englishName}", 18) { actions.onMic() }.apply {
+        addView(button(R.drawable.ic_logo, "Dictate in ${language.englishName}", 10) { actions.onMic() }.apply {
             background = body()
             setOnTouchListener(Dragging())
-        }, FrameLayout.LayoutParams(dp(64), dp(64)))
-        round = true
+        }, FrameLayout.LayoutParams(dp(SIZE), dp(SIZE)))
+        small = true
     }
 
     fun showRecording(listening: Boolean, canFinish: Boolean) {
-        val opens = shown && round
-        show {
+        val opens = shown && small
+        if (wave == null) show {
             addView(LinearLayout(context).apply {
                 gravity = Gravity.CENTER_VERTICAL
                 background = body()
-                addView(button(R.drawable.ic_close, "Cancel dictation", 18) { actions.onCancel() }, LinearLayout.LayoutParams(dp(60), dp(64)))
+                addView(button(R.drawable.ic_close, "Cancel dictation", 15) { actions.onCancel() }, LinearLayout.LayoutParams(dp(SIZE), dp(SIZE)))
                 addView(
-                    WaveView(context, 11, Color.WHITE).also { wave = it; it.listening = listening },
-                    LinearLayout.LayoutParams(dp(108), dp(64)),
+                    VoiceLine(context, INK).also { wave = it },
+                    LinearLayout.LayoutParams(dp(72), dp(SIZE)),
                 )
-                addView(button(R.drawable.ic_check, "Done", 20, INK, disc()) { actions.onDone() }.apply {
-                    isEnabled = canFinish
-                    alpha = if (canFinish) 1f else 0.35f
-                }, LinearLayout.LayoutParams(dp(64), dp(64)))
+                addView(button(R.drawable.ic_check, "Done", 15, Color.WHITE, block()) { actions.onDone() }.also { done = it }, LinearLayout.LayoutParams(dp(SIZE), dp(SIZE)))
                 if (opens) open(this)
             })
         }
+        // Changed in place, so the opening and the wave run on.
+        wave?.listening = listening
+        done?.isEnabled = canFinish
+        done?.alpha = if (canFinish) 1f else 0.35f
     }
 
-    /** The round bubble grows into the capsule, away from the edge it rests at. */
-    private fun open(capsule: View) {
+    /** The small bubble opens sideways, away from the edge it rests at. */
+    private fun open(row: View) {
         if (!ValueAnimator.areAnimatorsEnabled()) return
         val right = prefs.bubbleOnRight
         var share = 0f
-        capsule.outlineProvider = object : ViewOutlineProvider() {
+        val seen = Rect()
+        fun measure() {
+            val width = row.height + ((row.width - row.height) * share).roundToInt()
+            val left = if (right) row.width - width else 0
+            seen.set(left, 0, left + width, row.height)
+        }
+        row.outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) {
-                val seen = view.height + ((view.width - view.height) * share).roundToInt()
-                val left = if (right) view.width - seen else 0
-                outline.setRoundRect(left, 0, left + seen, view.height, view.height / 2f)
+                measure()
+                outline.setRoundRect(seen, dp(CORNER).toFloat())
             }
         }
-        capsule.clipToOutline = true
+        row.clipToOutline = true
         ValueAnimator.ofFloat(0f, 1f).apply {
             duration = 260
             interpolator = PathInterpolator(.23f, 1f, .32f, 1f)
             addUpdateListener {
                 share = it.animatedValue as Float
-                capsule.invalidateOutline()
+                if (row.height == 0) return@addUpdateListener
+                row.invalidateOutline()
+                // The edge line moves along with the opening.
+                measure()
+                row.background.bounds = seen
+                row.invalidate()
             }
             start()
         }
@@ -109,10 +121,10 @@ class BubbleWindow(private val context: Context, private val prefs: Prefs, priva
         addView(TextView(context).apply {
             text = message
             textSize = 15f
-            setTextColor(Color.WHITE)
+            setTextColor(INK)
             gravity = Gravity.CENTER
-            minHeight = dp(64)
-            setPadding(dp(22), dp(8), dp(22), dp(8))
+            minHeight = dp(SIZE)
+            setPadding(dp(16), dp(8), dp(16), dp(8))
             background = body()
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         })
@@ -137,7 +149,8 @@ class BubbleWindow(private val context: Context, private val prefs: Prefs, priva
 
     private fun show(fill: FrameLayout.() -> Unit) {
         wave = null
-        round = false
+        done = null
+        small = false
         root.removeAllViews()
         root.fill()
         place()
@@ -172,11 +185,13 @@ class BubbleWindow(private val context: Context, private val prefs: Prefs, priva
                     startY = params.y
                     moving = false
                     view.isPressed = true
+                    shrink(view, true)
                 }
                 MotionEvent.ACTION_MOVE -> {
                     if (!moving && hypot(dx, dy) > slop) moving = true
                     if (moving) {
                         view.isPressed = false
+                        shrink(view, false)
                         params.x = (startX + if (prefs.bubbleOnRight) -dx else dx).roundToInt()
                         params.y = (startY + dy).roundToInt().coerceIn(dp(32), screenHeight() - dp(140))
                         windows.updateViewLayout(root, params)
@@ -184,6 +199,7 @@ class BubbleWindow(private val context: Context, private val prefs: Prefs, priva
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     view.isPressed = false
+                    shrink(view, false)
                     if (moving) {
                         prefs.bubbleOnRight = event.rawX > screenWidth() / 2
                         height = params.y.toFloat() / screenHeight()
@@ -197,7 +213,13 @@ class BubbleWindow(private val context: Context, private val prefs: Prefs, priva
         }
     }
 
-    private fun button(icon: Int, description: String, padding: Int, colour: Int = Color.WHITE, behind: Drawable? = null, action: () -> Unit) = ImageButton(context).apply {
+    /** Gives way under the finger. */
+    private fun shrink(view: View, down: Boolean) {
+        val size = if (down) .88f else 1f
+        view.animate().scaleX(size).scaleY(size).setDuration(120).start()
+    }
+
+    private fun button(icon: Int, description: String, padding: Int, colour: Int = INK, behind: Drawable? = null, action: () -> Unit) = ImageButton(context).apply {
         setImageResource(icon)
         imageTintList = ColorStateList.valueOf(colour)
         // A button's own shadow would be cut off at the window's edge and show as a square.
@@ -205,27 +227,31 @@ class BubbleWindow(private val context: Context, private val prefs: Prefs, priva
         elevation = 0f
         scaleType = ImageView.ScaleType.FIT_CENTER
         contentDescription = description
-        background = RippleDrawable(ColorStateList.valueOf(if (behind == null) 0x40FFFFFF else 0x20000000), behind, null)
+        background = RippleDrawable(ColorStateList.valueOf(if (behind == null) 0x20000000 else 0x40FFFFFF), behind, null)
         // After the background, whose own inset would replace it.
         setPadding(dp(padding), dp(padding), dp(padding), dp(padding))
         setOnClickListener { action() }
     }
 
-    /** Black with a light edge, so it stays visible on dark apps. */
+    /** White like the app's icon, with a dark edge, so it can be seen on light and dark apps. */
     private fun body() = GradientDrawable().apply {
-        cornerRadius = dp(32).toFloat()
-        setColor(INK)
-        setStroke(dp(1), 0x66FFFFFF)
+        cornerRadius = dp(CORNER).toFloat()
+        setColor(Color.WHITE)
+        setStroke((1.5f * context.resources.displayMetrics.density).roundToInt(), INK)
     }
 
-    private fun disc() = InsetDrawable(GradientDrawable().apply {
-        shape = GradientDrawable.OVAL
-        setColor(Color.WHITE)
-    }, dp(8))
+    private fun block() = InsetDrawable(GradientDrawable().apply {
+        cornerRadius = dp(10).toFloat()
+        setColor(INK)
+    }, dp(7))
 
     private fun dp(value: Int) = (value * context.resources.displayMetrics.density).roundToInt()
 
     private companion object {
         val INK = Color.rgb(0x11, 0x11, 0x11)
+
+        /** The smallest that is still easy to touch. */
+        const val SIZE = 48
+        const val CORNER = 15
     }
 }

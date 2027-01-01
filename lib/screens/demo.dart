@@ -4,6 +4,7 @@ import '../icons.dart';
 import '../keyboard.dart';
 import '../motion.dart';
 import '../style.dart';
+import 'step.dart';
 
 /// Bars and the keyboard on the drawn phone.
 Color _tone(BuildContext context) => Color.lerp(context.shade.soft, context.shade.line, .5)!;
@@ -14,9 +15,9 @@ class Demo extends StatelessWidget {
   const Demo({super.key, required this.way});
   final Way way;
 
-  static const _captions = [
+  List<String> get _captions => [
     'Tap a text field',
-    'Tap the microphone',
+    way == Way.bubble ? 'Tap the bubble' : 'Tap the microphone',
     'Speak',
     'Tap the check mark',
     'Your words are in',
@@ -25,7 +26,8 @@ class Demo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'Tap a text field, tap the microphone, speak, then tap the check mark. Your words are in.',
+    label:
+        'Tap a text field, tap ${way == Way.bubble ? 'the bubble' : 'the microphone'}, speak, then tap the check mark. Your words are in.',
     child: ExcludeSemantics(
       child: AspectRatio(
         aspectRatio: 300 / 412,
@@ -83,8 +85,8 @@ class Demo extends StatelessWidget {
     const slide = Duration(milliseconds: 420);
     final target = switch (phase) {
       0 => const Offset(130, 302),
-      1 => keyboard ? const Offset(130, 285) : const Offset(228, 110),
-      _ => keyboard ? const Offset(214, 322) : const Offset(228, 110),
+      1 => keyboard ? const Offset(130, 285) : const Offset(231, 107),
+      _ => keyboard ? const Offset(214, 322) : const Offset(231, 107),
     };
     // Open at the bottom, where the phone goes on.
     return ClipRect(
@@ -150,7 +152,7 @@ class Demo extends StatelessWidget {
                     child: AnimatedOpacity(
                       opacity: typing ? 1 : 0,
                       duration: const Duration(milliseconds: 220),
-                      child: _Capsule(talking: talking),
+                      child: _Bubble(talking: talking),
                     ),
                   ),
                 ),
@@ -193,40 +195,45 @@ class _Heard extends StatelessWidget {
   );
 }
 
-/// The bubble as it looks on the phone: a round microphone that opens into ✕, dots, ✓.
-class _Capsule extends StatelessWidget {
-  const _Capsule({required this.talking});
+/// The bubble as it looks on the phone: the app's icon that opens into ✕, the voice, ✓.
+class _Bubble extends StatelessWidget {
+  const _Bubble({required this.talking});
   final bool talking;
 
   @override
   Widget build(BuildContext context) => AnimatedContainer(
     duration: const Duration(milliseconds: 260),
     curve: easeOut,
-    width: talking ? 154 : 44,
-    height: 44,
+    width: talking ? 124 : 38,
+    height: 38,
     decoration: BoxDecoration(
-      color: ink,
-      border: Border.all(color: const Color(0x66FFFFFF)),
-      borderRadius: BorderRadius.circular(22),
+      color: Colors.white,
+      border: Border.all(color: ink, width: 1.5),
+      borderRadius: BorderRadius.circular(12),
     ),
     clipBehavior: Clip.antiAlias,
     child: talking
-        ? const OverflowBox(
-            maxWidth: 154,
+        ? OverflowBox(
+            maxWidth: 121,
             alignment: Alignment.centerRight,
             child: Row(
               children: [
-                SizedBox(width: 44, child: SignIcon(Sign.close, size: 20, color: Colors.white)),
-                Expanded(
-                  child: SizedBox(height: 28, child: DotWave(columns: 11, color: Colors.white)),
+                const SizedBox(width: 34, child: SignIcon(Sign.close, size: 16, color: ink)),
+                const Expanded(
+                  child: SizedBox(height: 24, child: LineWave(color: ink)),
                 ),
-                SizedBox(width: 5),
-                Disc(Sign.check, size: 34, color: Colors.white, mark: ink),
-                SizedBox(width: 5),
+                const SizedBox(width: 8),
+                Container(
+                  width: 26,
+                  height: 26,
+                  decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(8)),
+                  child: const SignIcon(Sign.check, size: 16, color: Colors.white),
+                ),
+                const SizedBox(width: 5),
               ],
             ),
           )
-        : const SignIcon(Sign.mic, size: 23, color: Colors.white),
+        : const Center(child: Logo(width: 23)),
   );
 }
 
