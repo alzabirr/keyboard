@@ -152,6 +152,9 @@ class OpeningPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // Android can ask for a first frame before the window has a size.
+    if (size.isEmpty) return;
+
     final calm = _smooth(_part(time, 1.35, 2));
     final tail = _smooth(_part(time, 1.85, 2.35));
     final flight = _smooth(_part(time, 2.5, 3.1));

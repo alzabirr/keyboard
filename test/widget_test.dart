@@ -1,7 +1,10 @@
+import 'dart:ui' show PictureRecorder;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keyboard/main.dart';
 import 'package:keyboard/screens/home.dart';
+import 'package:keyboard/screens/opening.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -111,6 +114,11 @@ void main() {
   }
 
   void ready() => phone.addAll({'enabled': true, 'selected': true, 'microphone': true});
+
+  test('the opening draws nothing while the screen has no size yet', () {
+    const painter = OpeningPainter(time: 0, page: Colors.white, ink: Colors.black);
+    painter.paint(Canvas(PictureRecorder()), Size.zero);
+  });
 
   testWidgets('setup follows the real state of the phone', (tester) async {
     await start(tester);
