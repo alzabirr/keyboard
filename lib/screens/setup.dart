@@ -364,7 +364,7 @@ class _PermissionPage extends StatelessWidget {
       text: 'Switch it on, then come back here.',
       pose: Pose.left,
       spot: 0,
-      art: (spots) => _SwitchRow('Wave Text bubble', spot: spots.first),
+      art: (spots) => _SwitchRow('Wave Text', spot: spots.first),
       button: model.status!.bubbleAllowed ? 'Turn on' : 'Open settings',
       onPressed: () => _allowBubble(context),
       onSkip: onSkip,
@@ -849,7 +849,7 @@ class _TryStepState extends State<_TryStep> {
       text: switch ((done, open)) {
         (true, _) => 'That’s it. When you are finished, tap ✓.',
         (_, true) when widget.status.keyboard => 'Now tap the big microphone and speak.',
-        (_, true) => 'Now tap the small Wave Text bubble and speak.',
+        (_, true) => 'Now tap the small Wave Text icon and speak.',
         _ => 'Tap the microphone and speak.',
       },
       pose: Pose.hear,
