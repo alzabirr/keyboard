@@ -37,7 +37,7 @@
 |60 second limit|PASS|
 |Phone call while listening|PASS by hand on the emulator: microphone released, works again after the call|
 |Microphone busy in another app|NOT TESTED|
-|A142, Android 17, build of 20:25|Screens fine. English and Bengali sentences played from a speaker were typed live in Try it. ✓ and ✕ PASS. "তিনটায়" became "তিনটা আজ". The build with the fixes below was installed afterwards|
+|A142, Android 17, build of 20:25|Screens fine. English and Bengali sentences played from a speaker were typed live in Try it. ✓ and ✕ PASS. "tintay" became "tinta aj". The build with the fixes below was installed afterwards|
 |Large text, landscape|Looked at, fits. TalkBack NOT TESTED|
 |Airplane mode|PASS on the emulator. The release build cannot use the network|
 |Speed, memory while listening, accuracy with real people|NOT TESTED|
@@ -46,10 +46,10 @@
 - New setup, Home and Settings: checked on the emulator, not yet on the phone. After this change the 21 main bubble and keyboard tests were repeated, not the other 17.
 - Fixed: a faint square behind the round bubble, from the button's own shadow.
 - Fixed after the owner reported it: turning a switch off in Settings sent the user back to setup. Checked on the emulator, not yet on the phone.
-- Fixed in this round: the bubble kept listening during a phone call, the keyboard could keep listening after the screen went off, a damaged model was never repaired, the bubble covered keys in landscape, Bengali sentences could end in "।.".
+- Fixed in this round: the bubble kept listening during a phone call, the keyboard could keep listening after the screen went off, a damaged model was never repaired, the bubble covered keys in landscape, Bengali sentences could end in two full stops.
 - Fixed: the app could crash a minute after switching to another keyboard. A test now covers it.
 - Live words can change as the engine hears more. WhatsApp, Gmail and Chrome are NOT TESTED.
-- Computer speech came back slightly wrong: "তিনটায়" became "তিনটা". Real accuracy is unknown.
+- Computer speech came back slightly wrong: "tintay" became "tinta". Real accuracy is unknown.
 - Android shows a strong "full control" warning when the bubble is switched on. The app cannot change that text.
 - Google Play may refuse the bubble's use of Accessibility, see 06.
 - Only Bengali and English are included.

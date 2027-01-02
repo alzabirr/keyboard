@@ -1,179 +1,180 @@
-# Wave Text: পুরো ডকুমেন্ট
+# Wave Text: the full document
 
-তারিখ: ৩১ ডিসেম্বর ২০২৬
+Written 31 December 2026, last updated 2 January 2027.
 
-এই এক ফাইলে অ্যাপের সবকিছু আছে: কী করে, কীভাবে চলে, কী পরীক্ষা হয়েছে আর কী বাকি। কোড লেখার খুঁটিনাটি ইংরেজি ডকসে আছে, শুরু [START-HERE.md](START-HERE.md) থেকে।
+Everything about the app in one file: what it does, how it works, what has been tested and what is left. Details for writing code are in the other documents, starting with [START-HERE.md](START-HERE.md).
 
-## ১. অ্যাপটা কী
+## 1. What the app is
 
-Wave Text দিয়ে Android ফোনে টাইপ না করে কথা বলে লেখা যায়। যেখানে লেখার জায়গা আছে, সেখানেই কাজ করার জন্য বানানো।
+Wave Text lets you write on an Android phone by speaking instead of typing. It is made to work wherever there is a text field.
 
-- কথা বলার সময়ই লেখা উঠতে থাকে।
-- ইন্টারনেট লাগে না। কথা ফোনের ভেতরেই লেখায় বদলায়।
-- অ্যাপ নিজে থেকে কোনো মেসেজ পাঠায় না।
-- এখন ভাষা দুটো: বাংলা আর ইংরেজি।
+- The words appear while you speak.
+- It needs no internet. Speech becomes text inside the phone.
+- The app never sends a message by itself.
+- There are two languages for now: Bengali and English.
 
-## ২. ব্যবহারের দুই উপায়
+## 2. Two ways to use it
 
-ইউজার একটা নিতে পারে, দুটোও নিতে পারে।
+A user can take one of them or both.
 
-| | ভাসমান বাবল | ভয়েস কীবোর্ড |
+| | Floating bubble | Voice keyboard |
 |---|---|---|
-| কার জন্য | যে নিজের কীবোর্ড ছাড়তে চায় না | যে শুধু কথা বলে লিখতে চায় |
-| দেখতে | লেখার জায়গায় চাপলে ছোট কালো মাইক | মাইক, নতুন লাইন, মোছা, ভাষা আর অন্য কীবোর্ডের বোতাম |
-| অক্ষরের কী | নিজের কীবোর্ডেরটাই থাকে | নেই |
-| অনুমতি | অন্য অ্যাপের উপরে দেখানো, Accessibility আর মাইক | কীবোর্ড চালু করা আর মাইক |
-| ভাষা বদল | অ্যাপের ভেতর থেকে | কীবোর্ড থেকেই |
+| For whom | Someone who wants to keep their own keyboard | Someone who wants to write only by voice |
+| What it looks like | A small square with the logo that appears in a text field | A microphone, and keys for new line, delete, language and the other keyboard |
+| Letter keys | Those of the user's own keyboard | None |
+| Permissions | Display over other apps, Accessibility and microphone | Turning the keyboard on, and microphone |
+| Changing the language | In the app | On the keyboard itself |
 
-ভয়েস কীবোর্ড বাছা থাকলে বাবল লুকানো থাকে, যাতে দুটো মাইক একসাথে না দেখায়।
+While the voice keyboard is selected the bubble stays hidden, so there are never two microphones at once.
 
-## ৩. কীভাবে ব্যবহার করতে হয়
+## 3. How to use it
 
-**প্রথমবার**
-1. অ্যাপ খুলে **Get started** চাপুন।
-2. ছোট ডেমোতে দেখে নিন কীভাবে কাজ করে, তারপর ভাষা বাছুন।
-3. বাবলের দুইটা অনুমতি দিন: অন্য অ্যাপের উপরে দেখানো, আর Accessibility। তারপর মাইক।
-4. **Floating bubble** বা **Voice keyboard** বাছুন। কীবোর্ড বাছলে সেটা চালু করে বেছে নেওয়ার আরও ২টা ধাপ আসে।
-5. শেষ পেজে **Finish** চাপুন। এক পেজ পার হলে আগের পেজে ফেরা যায় না।
+**The first time**
+1. Open the app and tap **Get started**.
+2. See in a short demo how it works, then select your language.
+3. Give the bubble its two permissions: display over other apps, and Accessibility. Then allow the microphone.
+4. Choose **Floating bubble** or **Voice keyboard**. The keyboard takes two more steps: turning it on and selecting it.
+5. Tap **Finish** on the last page. There is no way back to a page that is done.
 
-**লেখার সময়**
-1. যেকোনো অ্যাপে লেখার জায়গায় চাপুন।
-2. মাইকে চেপে কথা বলুন।
-3. শেষ হলে **✓** চাপুন, লেখা থেকে যাবে।
-4. বাদ দিতে চাইলে **✕** চাপুন। শুধু নতুন কথাগুলো মুছবে, আগের লেখা থাকবে।
+**Writing**
+1. Tap a text field in any app.
+2. Tap the bubble or the microphone and speak.
+3. Tap **✓** when you are done. The words stay.
+4. Tap **✕** to discard. Only the new words are removed, earlier text stays.
 
-বাবল আঙুল দিয়ে টেনে সরানো যায়। ছাড়লে কাছের পাশে গিয়ে বসে, আর জায়গাটা মনে রাখে।
+The bubble can be dragged. When let go it moves to the nearer side and remembers its place.
 
-সেটআপ শুধু প্রথমবার আসে। আবার দেখতে চাইলে Settings থেকে **See the introduction again** চাপুন। পরে Settings-এর দুটো সুইচ দিয়ে বাবল আর কীবোর্ড চালু বা বন্ধ করা যায়।
+Setup appears only the first time. To see it again, tap **See the introduction again** in Settings. The bubble and the keyboard can be turned on and off later with two switches.
 
-## ৪. নিয়মগুলো
+## 4. The rules
 
-- মাইক চালু হয় শুধু ইউজার চাপলে।
-- একবারে সর্বোচ্চ ৬০ সেকেন্ড শোনে। কীবোর্ড ৫৫ সেকেন্ডে সতর্ক করে।
-- পাসওয়ার্ড, ফোন নম্বর, সংখ্যা আর তারিখের ঘরে কাজ করে না।
-- কথা বলার মাঝে ঘর বদলালে, কার্সর সরালে, Send চাপলে বা ফোন লক করলে শোনা থেমে যায়। যে লেখা উঠে গেছে, তা থাকে।
-- Send চাপার পর লেখা আর ফিরে আসে না।
-- লেখা বাছাই (select) করা থাকলে শোনা শুরু হয় না, যাতে ওই লেখা মুছে না যায়।
-- ফোনকল এলে মাইক ছেড়ে দেয়।
+- The microphone starts only when the user taps it.
+- It listens for 60 seconds at most. The keyboard warns at 55 seconds.
+- It does not work in fields for passwords, phone numbers, numbers and dates.
+- Listening stops when the user changes the field, moves the cursor, taps Send or locks the phone. Words that are already there stay.
+- After Send the words do not come back.
+- Listening does not start while text is selected, so that text is not deleted.
+- A phone call gets the microphone at once.
 
-## ৫. ডিজাইন
+## 5. Design
 
-চূড়ান্ত ডিজাইনের নাম **J Dots**: সাদা, কালো আর ডটের বৃত্ত। সেটআপ যত এগোয়, ডট তত কালো হয়। কথা বললে ডট নড়ে।
+The pages of the app are black and white, with a dark mode that is fully black. Setup also uses lilac.
 
-| জিনিস | মান |
+| Item | Value |
 |---|---|
-| কালো | #111111 |
-| সাদা | #FFFFFF |
-| কীবোর্ডের পেছনের রং | #F4F4F4 |
-| কার্ড | #F7F7F7, কোনা ১৪, বাছাই করাটা কালো |
-| হালকা লেখা | #5F5F5F |
-| বাবল | ৫৬dp গোল মাইক, খুললে ২১৬ × ৫৬dp |
-| কীবোর্ডের উচ্চতা | ৩২০dp, আড়াআড়ি হলে ২০৮dp |
+| Black | #111111 |
+| White | #FFFFFF |
+| Lilac in setup | #DAD0F8 |
+| Background of the keyboard | #F4F4F4 |
+| Cards | #F7F7F7 |
+| Quiet text | #5F5F5F |
+| Bubble | A rounded square of 48 dp with the logo, opening into a bar with ✕, a voice wave and ✓ |
+| Height of the keyboard | 320 dp, 208 dp in landscape |
 
-**অ্যাপের স্ক্রিন:** Welcome, ডেমো, ভাষা, অনুমতি, উপায় বাছাই, শেষ পেজ, Home, How it works, Languages, Settings, Try it, Privacy, Licenses।
+**Screens:** Welcome, demo, language, permissions, choice of the way, last page, Home, How it works, Language, Settings, Try it, Privacy, Licenses.
 
-**অ্যাপের আইকন:** সাদার উপর কালো, এক টানে আঁকা। উপরে গলার ঢেউ, নিচে সেটাই লেখার লাইন।
+**Icon:** black on white, drawn in one line. A voice wave that turns into the line of writing.
 
-## ৬. প্রাইভেসি
+## 6. Privacy
 
-- কথা বা লেখা কোথাও জমা হয় না, পাঠানোও হয় না। কাজ শেষ হলেই মেমরি থেকে বাদ যায়।
-- রিলিজ অ্যাপে ইন্টারনেটের অনুমতিই নেই।
-- বিজ্ঞাপন, হিস্ট্রি বা ট্র্যাকিং নেই।
-- ফোনে জমা থাকে শুধু ভাষার মডেল আর সেটিংস: বাছা ভাষা, বাবল চালু কি না, বাবলের জায়গা।
-- বাবল জানতে পারে আপনি লেখার ঘরে আছেন কি না, ঘরটা কোন ধরনের, আর কার্সর কোথায়। কার্সরের আগের অল্প কিছু অক্ষর পড়ে। স্ক্রিনের বাকি অংশ দেখে না।
+- Speech and text are not stored and not sent anywhere. They leave the memory as soon as the work is done.
+- The release app does not even have the internet permission.
+- No ads, no history, no tracking.
+- The phone stores only the language models and the settings, such as the chosen language, whether the bubble is on, and its place.
+- The bubble knows whether you are in a text field, what kind of field it is and where the cursor is. It reads a few characters before the cursor. It does not see the rest of the screen.
 
-**মনে রাখার মতো:** লেখা ✓ চাপার আগেই ঘরে ওঠে। তাই যে অ্যাপে লিখছেন, সে খসড়াটা দেখতে পায়। চ্যাটে অন্যজন "typing" দেখতে পারে।
+**Good to know:** the words are in the field before you tap ✓. So the app you write in can see the draft, and in a chat the other person may see "typing".
 
-## ৭. ভেতরে কীভাবে কাজ করে
+## 7. How it works inside
 
 ```
-মাইক → ছোট ছোট শব্দের টুকরো → TinyASR (ফোনের ভেতরে) → লেখা → খোলা লেখার ঘর
+Microphone → short pieces of sound → TinyASR (on the phone) → text → the open text field
 ```
 
-| অংশ | কী দিয়ে | কোথায় |
+| Part | Made with | Where |
 |---|---|---|
-| অ্যাপের স্ক্রিন | Flutter | `lib/` |
-| ভয়েস কীবোর্ড | Kotlin, Android কীবোর্ড সার্ভিস | `android/…/ime/` |
-| ভাসমান বাবল | Kotlin, Accessibility সার্ভিস | `android/…/bubble/` |
-| কথা থেকে লেখা | TinyASR, Silero VAD | `android/…/speech/`, `cpp/` |
+| Screens of the app | Flutter | `lib/` |
+| Voice keyboard | Kotlin, Android keyboard service | `android/…/ime/` |
+| Floating bubble | Kotlin, Accessibility service | `android/…/bubble/` |
+| Speech to text | TinyASR, Silero VAD | `android/…/speech/`, `cpp/` |
 
-- বাবল আর কীবোর্ড একই ভয়েস ইঞ্জিন ব্যবহার করে।
-- প্রথমবার চালু হলে ভাষার মডেল খুলে যাচাই করে ফোনে রাখে। পরে ফাইল নষ্ট হলে নিজেই আবার বানিয়ে নেয়।
-- ব্যবহার না হলে এক মিনিট পর মডেল মেমরি থেকে নামিয়ে দেয়।
-- বাবল প্রতিবার লেখা বদলানোর আগে দেখে নেয়, কার্সরের আগে ঠিক তার নিজের লেখাটাই আছে কি না। না থাকলে কিছু বদলায় না।
+- The bubble and the keyboard use the same voice engine.
+- The first time, the app unpacks the language models, checks them and keeps them on the phone. If a file is damaged later, the app repairs it by itself.
+- After one minute without use the model leaves the memory.
+- Before every change the bubble checks that exactly its own text is before the cursor. If not, it changes nothing.
 
-**যা লাগে:** Android 13 বা নতুন, ৬৪-বিট ARM ফোন।
+**Needed:** Android 13 or newer, a 64-bit ARM phone.
 
-**সাইজ:** রিলিজ অ্যাপ প্রায় ৮৯ MB। দুই ভাষা ব্যবহার করলে ফোনে আরও প্রায় ৭৭ MB লাগে।
+**Size:** the release app is about 89 MB. With both languages it takes about 77 MB more on the phone.
 
-## ৮. পরীক্ষার ফল
+## 8. Test results
 
-**স্বয়ংক্রিয় টেস্ট: ৭১টা, সব পাস**
+**Automatic tests, last full run on 31 December 2026: 71, all passed**
 
-| টেস্ট | সংখ্যা |
+| Test | Number |
 |---|---:|
-| অ্যাপের স্ক্রিন | ১৩ |
-| ভেতরের হিসাব | ২০ |
-| বাবল, আসল Android-এ | ২০ |
-| কীবোর্ড, আসল Android-এ | ১৬ |
-| বাবল Contacts আর Settings অ্যাপে, এয়ারপ্লেন মোডে | ২ |
+| Screens of the app | 13 |
+| Inner logic | 20 |
+| Bubble, on real Android | 20 |
+| Keyboard, on real Android | 16 |
+| Bubble in Contacts and Settings, in airplane mode | 2 |
 
-শেষের ৩৮টা এমুলেটরে চলেছে, কম্পিউটারের গলা দিয়ে। এগুলোতে দেখা হয়েছে: লেখা ওঠা, ✓ আর ✕, আধা লেখা শব্দ, কার্সর সরানো, বাছাই করা লেখা, ঘর বদল, Send, পাসওয়ার্ড, স্ক্রিন লক, ফোন ঘোরানো, ৬০ সেকেন্ডের সীমা, নষ্ট মডেল, আর পরপর ৮ বার রেকর্ড। Google Messages আর ফোনকল হাতে দেখা হয়েছে।
+On 2 January 2027 there were 23 tests for the screens, and all passed. The others have not been repeated since the new setup.
 
-**আসল ফোনে (A142, Android 17)**
-- অ্যাপ খোলে, Home, Languages, Settings আর Try it ঠিক দেখায়।
-- Mac-এর স্পিকার থেকে বাজানো ইংরেজি বাক্য ফোনের মাইকে পুরো ঠিক উঠেছে।
-- ✓ লেখা রাখে, ✕ শুধু নতুন কথা মোছে।
-- বাংলা বাক্য উঠেছে, তবে পুরো নিখুঁত নয়: "তিনটায়" হয়েছে "তিনটা আজ"।
+The last 38 ran on an emulator with a computer voice. They cover: words appearing, ✓ and ✕, half-typed words, a moved cursor, selected text, a changed field, Send, passwords, screen lock, turning the phone, the 60 second limit, a damaged model, and 8 recordings in a row. Google Messages and a phone call were checked by hand.
 
-**এই পরীক্ষায় যে সমস্যাগুলো পেয়ে ঠিক করা হয়েছে**
-1. ফোনকল এলেও বাবল শুনতে থাকত।
-2. স্ক্রিন লক হলে কীবোর্ডের মাইক কখনো চালু থেকে যেত।
-3. ভাষার মডেল ফাইল নষ্ট হলে অ্যাপ নিজে সারাতে পারত না।
-4. ফোন আড়াআড়ি করলে বাবল কীবোর্ডের অক্ষর ঢেকে দিত।
-5. বাংলা বাক্যের শেষে দাঁড়ির পর বাড়তি ফুলস্টপ বসত।
-6. সেটিংসে সুইচ বন্ধ করলে অ্যাপ আবার সেটআপে নিয়ে যেত।
-7. বাবলের পেছনে হালকা একটা চৌকো দাগ দেখা যেত।
+**On a real phone (A142, Android 17), with an earlier version**
+- The app opens, and Home, Languages, Settings and Try it look right.
+- English sentences played from a Mac's speaker were typed without a mistake.
+- ✓ keeps the words, ✕ removes only the new ones.
+- Bengali sentences were typed, but not perfectly: "tintay" (at three) became "tinta aj" (three today).
 
-নতুন অনবোর্ডিং আর নতুন হোম এমুলেটরে দেখা হয়েছে, আসল ফোনে এখনো না। এই বদলের পর বাবল আর কীবোর্ডের মূল ২১টা টেস্ট আবার চালানো হয়েছে, বাকি ১৭টা আগের বিল্ডের ফল।
+**Problems these tests found, now fixed**
+1. The bubble kept listening during a phone call.
+2. The keyboard's microphone sometimes stayed on after the screen was locked.
+3. The app could not repair a damaged language model by itself.
+4. In landscape the bubble covered letters of the keyboard.
+5. Bengali sentences could end with an extra full stop.
+6. Turning a switch off in Settings led back to setup.
+7. A faint square was visible behind the bubble.
 
-**এখনো পরীক্ষা হয়নি**
-- আসল মানুষের গলা, কতটা ঠিক লেখে তার মাপ
-- WhatsApp, Gmail আর Chrome
-- TalkBack (দৃষ্টিপ্রতিবন্ধীদের স্ক্রিন রিডার)
-- ব্যাটারি খরচ আর গতি
-- রিলিজ বিল্ড আসল ফোনে
+**Not tested yet**
+- The voices of real people, and how accurate the text is
+- WhatsApp, Gmail and Chrome
+- TalkBack, the screen reader for blind people
+- Battery use and speed
+- The new setup on a real phone, including the way back to the app after the permission to display over other apps
 
-## ৯. Play Store-এ ছাড়ার আগে
+## 9. Before release on the Play Store
 
-1. **অ্যাপের আইডি:** এখন `com.example.keyboard`। আসল একটা দিতে হবে, স্টোরে দেওয়ার পর আর বদলানো যায় না।
-2. **Wave Text নামের ট্রেডমার্ক** সরকারি তালিকায় দেখে নেওয়া।
-3. **নিজস্ব signing key।** এখন টেস্টের key দিয়ে বানানো।
-4. **প্রাইভেসি পলিসি** আর Google-এর Data safety ফর্ম।
-5. **Accessibility-র অনুমোদন।** বাবলের জন্য Google আলাদা করে যাচাই করে, একটা ভিডিও চায়, আর না-ও দিতে পারে। না দিলে শুধু কীবোর্ড দিয়ে অ্যাপ ছাড়া যাবে।
-6. **লাইসেন্স:** TinyASR (Apache 2.0) আর Silero VAD (MIT) অ্যাপের Licenses পেজে আছে।
+1. **Application ID:** it is still `com.example.keyboard`. It needs a real one, which cannot be changed after the release.
+2. **Trademark:** look up the name Wave Text in the official registers.
+3. **Own signing key:** the app is still signed with the test key.
+4. **Privacy policy** and Google's Data safety form.
+5. **Approval for Accessibility:** Google reviews the bubble separately, asks for a video and may refuse. In that case the app can be released with the keyboard alone.
+6. **Licenses:** TinyASR (Apache 2.0) and Silero VAD (MIT) are on the Licenses page of the app.
 
-## ১০. কাজ কতদূর
+## 10. Progress
 
-| ধাপ | অবস্থা |
+| Milestone | State |
 |---|---|
-| M0: কথা থেকে লেখা হয়, প্রমাণ | হয়ে গেছে |
-| M1: পুরো অ্যাপ, কীবোর্ড আর বাবল | তৈরি |
-| M2: আসল গলায় ফোনে পরীক্ষা | শুরু হয়েছে |
-| M3: বাকি সব কঠিন অবস্থার পরীক্ষা | অনেকটা হয়েছে, বাকিটা উপরের তালিকায় |
-| M4: স্টোরে ছাড়া | শুরু হয়নি |
+| M0: proof that speech becomes text | Done |
+| M1: the whole app, keyboard and bubble | Built |
+| M2: tests with real voices on a phone | Started |
+| M3: tests of all other difficult cases | Mostly done, the rest is in the list above |
+| M4: release on the store | Not started |
 
-**পরে ঠিক করতে হবে:** TinyASR ৭৫টা ভাষা পারে, কিন্তু সব মডেল মিলে প্রায় ১.৩৬ GB। হয় অ্যাপের সাথেই দিতে হবে, নয়তো ডাউনলোডের ব্যবস্থা লাগবে। ডাউনলোড করতে হলে ইন্টারনেটের অনুমতি লাগবে, তখন "ইন্টারনেট নেই" কথাটা আর থাকবে না।
+**To decide later:** TinyASR knows 75 languages, but all models together are about 1.36 GB. They would have to come with the app or be downloaded. Downloads need the internet permission, and then the app could no longer say that it has none.
 
-## ১১. অ্যাপ বানানোর কমান্ড
+## 11. Commands to build the app
 
-প্রথমবার একবার ইঞ্জিন আর মডেল আনতে:
+Once, to fetch the engine and the models:
 
 ```bash
 tools/fetch_engine.sh
 ```
 
-তারপর অ্যাপ বানাতে:
+Then, to build the app:
 
 ```bash
 flutter build apk --debug --target-platform android-arm64
