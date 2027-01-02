@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
 import android.view.inputmethod.EditorInfo
 import com.example.keyboard.MainActivity
@@ -117,7 +118,7 @@ class BubbleService : AccessibilityService(), Dictation.Listener, BubbleWindow.A
 
     private fun refresh() {
         if (!::window.isInitialized) return
-        val wanted = fieldOpen && prefs.bubble && !VoiceKeyboardService.isChosen(this) &&
+        val wanted = fieldOpen && prefs.bubble && Settings.canDrawOverlays(this) && !VoiceKeyboardService.isChosen(this) &&
             !getSystemService(KeyguardManager::class.java).isKeyguardLocked
         if (wanted) {
             window.showMicrophone(prefs.language)

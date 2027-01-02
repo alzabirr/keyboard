@@ -6,6 +6,7 @@ import 'keyboard.dart';
 import 'screens/home.dart';
 import 'screens/opening.dart';
 import 'screens/setup.dart';
+import 'screens/welcome.dart';
 import 'style.dart';
 
 void main() {
@@ -48,6 +49,13 @@ class _VoiceKeyboardAppState extends State<VoiceKeyboardApp> {
     super.dispose();
   }
 
+  /// Setup begins on a dark photo. Its other pages are light.
+  (Color, Color) _opening(BuildContext context) {
+    final status = _model.status;
+    if (status == null || status.setUp) return (context.shade.page, context.shade.ink);
+    return SetupScreen.begun(status) ? (Shade.light.page, Shade.light.ink) : (WelcomePage.dark, Colors.white);
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _model,
@@ -55,13 +63,10 @@ class _VoiceKeyboardAppState extends State<VoiceKeyboardApp> {
       title: 'Wave Text',
       debugShowCheckedModeBanner: false,
       theme: _model.status?.dark ?? false ? darkTheme : lightTheme,
-      builder: (context, child) => Opening(
-        ready: _model.status != null,
-        page: _model.page,
-        // Setup is always light.
-        shade: _model.status?.setUp ?? false ? context.shade : Shade.light,
-        child: child!,
-      ),
+      builder: (context, child) {
+        final (color, ink) = _opening(context);
+        return Opening(ready: _model.status != null, page: _model.page, color: color, ink: ink, child: child!);
+      },
       home: switch (_model.status) {
         null => const Scaffold(),
         KeyboardStatus(setUp: true) => HomeScreen(model: _model),

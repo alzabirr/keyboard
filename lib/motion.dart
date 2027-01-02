@@ -51,6 +51,108 @@ class _AppearState extends State<Appear> with SingleTickerProviderStateMixin {
   }
 }
 
+/// A line of text that comes in as a running voice wave and calms down into a straight line,
+/// like the logo when the app opens. Starts after [delay] seconds.
+class WaveIn extends StatefulWidget {
+  const WaveIn(this.text, {super.key, this.delay = 0, required this.style});
+  final String text;
+  final double delay;
+  final TextStyle style;
+
+  @override
+  State<WaveIn> createState() => _WaveInState();
+}
+
+class _WaveInState extends State<WaveIn> with SingleTickerProviderStateMixin {
+  late final double _seconds = widget.delay + _WaveInPainter.seconds;
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: Duration(milliseconds: (_seconds * 1000).round()),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // A clock started while the opening holds the page back would run on unseen.
+    if (_controller.isDismissed && TickerMode.valuesOf(context).enabled) _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _controller,
+    builder: (context, _) {
+      final done = still(context) || _controller.isCompleted;
+      final style = DefaultTextStyle.of(context).style.merge(widget.style);
+      return CustomPaint(
+        foregroundPainter: done
+            ? null
+            : _WaveInPainter(
+                widget.text,
+                style,
+                MediaQuery.textScalerOf(context),
+                _controller.value * _seconds - widget.delay,
+              ),
+        // Keeps the place and is there for screen readers from the start.
+        child: Text(
+          widget.text,
+          textAlign: TextAlign.center,
+          style: done ? widget.style : widget.style.copyWith(color: Colors.transparent),
+        ),
+      );
+    },
+  );
+}
+
+class _WaveInPainter extends CustomPainter {
+  const _WaveInPainter(this.text, this.style, this.scaler, this.time);
+  final String text;
+  final TextStyle style;
+  final TextScaler scaler;
+  final double time;
+
+  /// The letters start one after the other within [_spread], and each needs [_each].
+  static const _spread = .5, _each = .9, seconds = _spread + _each;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (time <= 0 || size.isEmpty) return;
+    final words = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textAlign: TextAlign.center,
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+    )..layout(minWidth: size.width, maxWidth: size.width);
+    for (var i = 0; i < text.length; i++) {
+      if (text[i] == ' ') continue;
+      final own = ((time - _spread * i / text.length) / _each).clamp(0.0, 1.0);
+      if (own == 0) continue;
+      final boxes = words.getBoxesForSelection(TextSelection(baseOffset: i, extentOffset: i + 1));
+      if (boxes.isEmpty) continue;
+      final box = boxes.first.toRect();
+      final loud = 1 - Curves.easeInOutCubic.transform(own);
+      final shown = (own * 2.5).clamp(0.0, 1.0);
+      canvas
+        ..save()
+        ..translate(0, box.height * .62 * loud * sin(i * .75 - time * 8))
+        ..clipRect(box);
+      if (shown < 1) canvas.saveLayer(box, Paint()..color = Colors.black.withValues(alpha: shown));
+      words.paint(canvas, Offset.zero);
+      if (shown < 1) canvas.restore();
+      canvas.restore();
+    }
+    words.dispose();
+  }
+
+  @override
+  bool shouldRepaint(_WaveInPainter old) => old.time != time || old.text != text || old.style != style;
+}
+
 /// Seconds running from 0 to [seconds], over and over. Stays at [rest] when motion is reduced.
 class Loop extends StatefulWidget {
   const Loop({super.key, required this.seconds, this.rest = 0, required this.builder});

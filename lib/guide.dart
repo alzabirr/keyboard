@@ -26,10 +26,13 @@ enum Pose {
 
   /// Comes up with both hands in the air.
   cheer,
+
+  /// Comes up talking. Her words run past on a band.
+  talk,
 }
 
 /// The person who leads through setup. She fills the free space between [top] and [base], points at [spot]
-/// first and at the button afterwards (only at [spot] when she [tells]), and stays away when there is no room for her.
+/// first and at the button afterwards, and stays away when there is no room for her.
 class Guide extends StatefulWidget {
   const Guide({
     super.key,
@@ -41,7 +44,7 @@ class Guide extends StatefulWidget {
     this.overlap = 0,
     this.beside = 0,
     this.talks = false,
-    this.tells = false,
+    this.says = '',
   });
   final Pose pose;
 
@@ -58,8 +61,8 @@ class Guide extends StatefulWidget {
   final GlobalKey? spot;
   final bool talks;
 
-  /// Her voice is drawn as a wave that turns into the words below her.
-  final bool tells;
+  /// What runs past on the band while she stands in [Pose.talk].
+  final String says;
 
   @override
   State<Guide> createState() => _GuideState();
@@ -95,7 +98,13 @@ class _GuideState extends State<Guide> with SingleTickerProviderStateMixin {
         child: CustomPaint(
           key: _self,
           size: Size.infinite,
-          painter: _GuidePainter(widget, _self, _hand, still(context) ? null : _time),
+          painter: _GuidePainter(
+            widget,
+            _self,
+            _hand,
+            DefaultTextStyle.of(context).style.fontFamily,
+            still(context) ? null : _time,
+          ),
         ),
       ),
     ),
@@ -120,10 +129,11 @@ const _skin = Colors.white;
 const _sleeve = 46.0;
 
 class _GuidePainter extends CustomPainter {
-  _GuidePainter(this.guide, this.self, this.hand, this.clock) : super(repaint: clock);
+  _GuidePainter(this.guide, this.self, this.hand, this.font, this.clock) : super(repaint: clock);
   final Guide guide;
   final GlobalKey self;
   final _Hand hand;
+  final String? font;
   final ValueNotifier<double>? clock;
 
   Rect? _rect(GlobalKey? key) {
@@ -145,8 +155,9 @@ class _GuidePainter extends CustomPainter {
     final leans = pose.index < 2;
     final unit = min(size.width / 390, 1.25);
     final room = (base - top + guide.overlap) / unit;
-    final free = guide.overlap > 0 ? (size.width - guide.beside) / 236 : unit;
-    final k = min(free, unit * min(1.0, room / (leans ? 414 : 372)));
+    final free = guide.overlap > 0 ? (size.width - guide.beside) / 236 : unit * 1.18;
+    // Alone on the first page she may be larger.
+    final k = min(free, unit * min(pose == Pose.talk ? 1.18 : 1.0, room / (leans ? 414 : 372)));
     if (k < unit * .48) return;
 
     final now = clock?.value;
@@ -157,13 +168,14 @@ class _GuidePainter extends CustomPainter {
     // Her own coordinates: leaning, the edge is at 400 and the ground at 634. Rising, her face is at 0, 0.
     final flip = pose == Pose.left ? -1.0 : 1.0;
     final ground = leans ? 634.0 : 272.0;
-    final origin = leans ? Offset(pose == Pose.left ? 0 : size.width, base) : Offset(size.width * .47, base);
+    final origin = leans
+        ? Offset(pose == Pose.left ? 0 : size.width, base)
+        : Offset(size.width * (pose == Pose.talk ? .43 : .47), base);
     final anchor = leans ? const Offset(400, 634) : Offset(0, ground);
     Offset local(Offset p) => Offset((p.dx - origin.dx) / k * flip, (p.dy - origin.dy) / k) + anchor;
 
     canvas.save();
     canvas.clipRect(Offset.zero & size);
-    if (guide.tells && leans) _voice(canvas, origin, anchor, k, t, now == null);
     if (pose == Pose.cheer) _sparkle(canvas, Rect.fromLTRB(0, top, size.width, base), unit, t);
 
     canvas
@@ -179,7 +191,7 @@ class _GuidePainter extends CustomPainter {
     leans ? _leaning(canvas, t) : _rising(canvas, pose, ground, t);
     canvas.restore();
 
-    if (pose != Pose.hear && pose != Pose.cheer) {
+    if (pose.index < Pose.hear.index) {
       final spot = _rect(guide.spot);
       final press = now == null ? 0.0 : max(0.0, sin((t - 1.2) * 3.6)) * 7;
       final Offset goal;
@@ -190,10 +202,10 @@ class _GuidePainter extends CustomPainter {
       } else if (pose == Pose.hush && t < 4.2) {
         goal = const Offset(-7, 40);
         angle = -4;
-      } else if (spot != null && (t < 4.2 || now == null || guide.tells)) {
+      } else if (spot != null && (t < 4.2 || now == null)) {
         // Next to the arrow, which moves with her size.
-        goal = guide.tells ? Offset(182, local(spot.topCenter).dy - 6) : local(spot.bottomCenter + const Offset(0, 5));
-        angle = guide.tells ? 191 : (leans ? -5 : 6);
+        goal = local(spot.bottomCenter + const Offset(0, 5));
+        angle = leans ? -5 : 6;
       } else {
         goal = local(button.topLeft + Offset(button.width * (pose == Pose.right ? .16 : .84), 14));
         angle = leans ? 190 : 170;
@@ -205,6 +217,7 @@ class _GuidePainter extends CustomPainter {
       _pointing(canvas, leans, hand.at! - way * press, hand.angle, way, hush: pose == Pose.hush && t < 4.2);
     }
     canvas.restore();
+    if (pose == Pose.talk) _band(canvas, size, base - (ground - 156) * k, unit, t, now == null);
   }
 
   void _leaning(Canvas canvas, double t) {
@@ -235,6 +248,10 @@ class _GuidePainter extends CustomPainter {
           _line(canvas, 'M57 120C145 168 151 108 127 32', 44, lilac);
           canvas.restore();
         }
+      case Pose.talk:
+        _open(canvas, _wave, const Offset(133, 8), 14 + 7 * sin(t * 2.6));
+        _line(canvas, 'M57 120C145 168 151 108 127 32', 44, lilac);
+        resting(1);
       case Pose.hear:
         _open(canvas, _wave, const Offset(-88, 42), 16 + 3 * sin(t * 2.2));
         _line(canvas, 'M-59 120C-159 192-145 112-96 66', _sleeve, lilac);
@@ -267,26 +284,34 @@ class _GuidePainter extends CustomPainter {
     );
   }
 
-  /// The wave from her mouth, and the arrow to what it becomes.
-  void _voice(Canvas canvas, Offset origin, Offset anchor, double k, double t, bool all) {
-    canvas
-      ..save()
-      ..translate(origin.dx, origin.dy)
-      ..scale(k)
-      ..translate(-anchor.dx, -anchor.dy);
-    const heights = [7, 14, 24, 12, 30, 18, 26, 10, 16, 7];
-    final shown = all ? 1.0 : ((t - .8) / .5).clamp(0.0, 1.0);
-    for (final (i, high) in heights.indexed) {
-      final h = high * shown * (all ? 1 : .45 + .55 * sin(t * 6 - i * .9).abs());
-      if (h > 0) canvas.drawLine(Offset(40.0 + i * 14, 346 - h), Offset(40.0 + i * 14, 346 + h), _pen(6, lilacDeep));
+  /// A band across the whole page, highest in the middle, on which her words run past.
+  void _band(Canvas canvas, Size size, double y, double unit, double t, bool rests) {
+    final shown = rests ? 1.0 : easeInOut.transform(((t - .7) / .9).clamp(0, 1));
+    if (shown == 0) return;
+    const over = 40.0;
+    final arc = Path()
+      ..moveTo(-over, y + 46 * unit)
+      ..quadraticBezierTo(size.width / 2, y - 46 * unit, size.width + over, y + 46 * unit);
+    final way = arc.computeMetrics().first;
+    canvas.drawPath(way.extractPath(0, way.length * shown), _pen(50 * unit, lilacDeep));
+
+    final letters = _letters(guide.says, 20 * unit, font);
+    final round = letters.fold(0.0, (sum, letter) => sum + letter.width);
+    if (round == 0) return;
+    for (var at = rests ? over + 12 : -(t * 46 * unit) % round - round; at < way.length * shown;) {
+      for (final letter in letters) {
+        final middle = at + letter.width / 2;
+        at += letter.width;
+        if (middle < 0 || middle > way.length * shown) continue;
+        final spot = way.getTangentForOffset(middle)!;
+        canvas
+          ..save()
+          ..translate(spot.position.dx, spot.position.dy)
+          ..rotate(-spot.angle);
+        letter.paint(canvas, Offset(-letter.width / 2, -letter.height / 2));
+        canvas.restore();
+      }
     }
-    final drawn = all ? 1.0 : easeInOut.transform(((t - 1.1) / .6).clamp(0, 1));
-    if (drawn > 0) {
-      final line = _path('M62 394C40 460 50 550 82 616').computeMetrics().first;
-      canvas.drawPath(line.extractPath(0, line.length * drawn), _pen(6, ink));
-      if (drawn == 1) _line(canvas, 'M62 604L82 616L90 594', 6);
-    }
-    canvas.restore();
   }
 
   void _sparkle(Canvas canvas, Rect area, double unit, double t) {
@@ -362,6 +387,25 @@ class _GuidePainter extends CustomPainter {
   @override
   bool shouldRepaint(_GuidePainter old) => true;
 }
+
+/// Each letter by itself, so a line of them can bend.
+List<TextPainter> _letters(String text, double size, String? font) => _lines[(text, size, font)] ??= [
+  for (final letter in text.characters)
+    TextPainter(
+      text: TextSpan(
+        text: letter,
+        style: TextStyle(
+          fontFamily: font,
+          fontSize: size,
+          height: 1.2,
+          fontWeight: FontWeight.w600,
+          color: Colors.white,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout(),
+];
+final _lines = <(String, double, String?), List<TextPainter>>{};
 
 const _wave = [
   ('M0 8V-14', 22.0),

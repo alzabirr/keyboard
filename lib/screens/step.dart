@@ -5,140 +5,6 @@ import '../icons.dart';
 import '../motion.dart';
 import '../style.dart';
 
-/// One page of setup: heading, explanation, something to look at, the guide and the button.
-class StepPage extends StatefulWidget {
-  const StepPage({
-    super.key,
-    required this.heading,
-    required this.text,
-    required this.pose,
-    this.art,
-    this.spot,
-    this.overlap = 0,
-    this.beside = 0,
-    this.talks = false,
-    this.tells = false,
-    this.footer,
-    required this.button,
-    required this.onPressed,
-    this.onSkip,
-  });
-  final String heading;
-  final String text;
-  final Pose pose;
-
-  /// Gets one key for each place the guide may point at. [spot] says at which one she does.
-  final Widget Function(List<GlobalKey> spots)? art;
-  final int? spot;
-
-  /// How far the guide may stand beside the picture instead of below it.
-  final double overlap;
-  final double beside;
-  final bool talks;
-  final bool tells;
-
-  /// Stands right above the button. Counts as the last spot.
-  final Widget? footer;
-  final String button;
-  final VoidCallback? onPressed;
-  final VoidCallback? onSkip;
-
-  @override
-  State<StepPage> createState() => _StepPageState();
-}
-
-class _StepPageState extends State<StepPage> {
-  final _top = GlobalKey(), _base = GlobalKey(), _button = GlobalKey();
-  final _spots = [GlobalKey(), GlobalKey()];
-
-  @override
-  Widget build(BuildContext context) {
-    final page = widget;
-    // Beside the picture there is only room while the picture has its normal size.
-    final roomy = MediaQuery.textScalerOf(context).scale(16) < 20 && MediaQuery.sizeOf(context).width >= 350;
-    return LayoutBuilder(
-      builder: (context, box) => SingleChildScrollView(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: box.maxHeight),
-          child: Stack(
-            fit: StackFit.passthrough,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Column(
-                      key: _top,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Appear(
-                          child: Semantics(header: true, child: Text(page.heading, style: heading)),
-                        ),
-                        const SizedBox(height: 8),
-                        Appear(
-                          order: 1,
-                          child: Semantics(liveRegion: true, child: Text(page.text, style: body)),
-                        ),
-                        if (page.art != null) ...[
-                          const SizedBox(height: 20),
-                          Appear(
-                            order: 2,
-                            child: Center(
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(maxWidth: 440),
-                                child: page.art!(_spots),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 24),
-                      child: Column(
-                        key: _base,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (page.footer != null) ...[
-                            KeyedSubtree(key: _spots.last, child: page.footer!),
-                            const SizedBox(height: 20),
-                          ],
-                          SetupButton(key: _button, page.button, onPressed: page.onPressed),
-                          if (page.onSkip != null) ...[
-                            const SizedBox(height: 12),
-                            SetupButton('Not now', onPressed: page.onSkip, quiet: true),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Positioned.fill(
-                child: Guide(
-                  // On the other side she arrives anew.
-                  key: ValueKey(page.pose),
-                  pose: page.pose,
-                  top: _top,
-                  base: _base,
-                  button: _button,
-                  spot: page.spot == null ? null : _spots[page.spot!],
-                  overlap: roomy ? page.overlap : 0,
-                  beside: page.beside,
-                  talks: page.talks,
-                  tells: page.tells,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// A light button with a dark edge. The [quiet] one is white.
 class SetupButton extends StatelessWidget {
   const SetupButton(this.text, {super.key, required this.onPressed, this.quiet = false});
@@ -163,6 +29,159 @@ class SetupButton extends StatelessWidget {
   );
 }
 
+/// How far setup is, in five pieces.
+class SetupBars extends StatelessWidget {
+  const SetupBars({super.key, required this.value, this.color = ink});
+  final double value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: 'Setup',
+    value: '${(value * 100).round()}%',
+    child: TweenAnimationBuilder<double>(
+      tween: Tween(end: value),
+      duration: const Duration(milliseconds: 300),
+      curve: easeOut,
+      builder: (context, value, _) => Row(
+        children: [
+          for (var i = 0; i < 5; i++)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: LinearProgressIndicator(
+                  value: (value * 5 - i).clamp(0, 1),
+                  minHeight: 4,
+                  borderRadius: BorderRadius.circular(2),
+                  color: color,
+                  backgroundColor: line,
+                  // The row above already says it.
+                  semanticsLabel: null,
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// The way through setup, a heading, what it is about, and the buttons. With a [pose] the guide stands above them.
+class SetupFrame extends StatefulWidget {
+  const SetupFrame({
+    super.key,
+    this.progress,
+    this.onBack,
+    this.onClose,
+    required this.title,
+    this.text,
+    required this.children,
+    required this.buttons,
+    this.pose,
+    this.spot,
+  });
+
+  /// Null outside of setup.
+  final double? progress;
+  final VoidCallback? onBack;
+  final VoidCallback? onClose;
+  final String title;
+  final String? text;
+  final List<Widget> children;
+  final List<Widget> buttons;
+  final Pose? pose;
+
+  /// Where the guide points first.
+  final GlobalKey? spot;
+
+  @override
+  State<SetupFrame> createState() => _SetupFrameState();
+}
+
+class _SetupFrameState extends State<SetupFrame> {
+  final _top = GlobalKey(), _base = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final page = widget;
+      final base = Column(
+        key: _base,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: page.buttons,
+      );
+      // The buttons stay in sight, unless they would leave no room for the rest.
+      final fixed = box.maxHeight > 330 + 100 * page.buttons.length * MediaQuery.textScalerOf(context).scale(1);
+      final column = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (page.progress != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(21, 20, 21, 0),
+              child: SetupBars(value: page.progress!, color: lilacDeep),
+            ),
+          if (page.onBack != null || page.onClose != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  if (page.onBack != null)
+                    IconButton(
+                      onPressed: page.onBack,
+                      tooltip: 'Back',
+                      icon: const SignIcon(Sign.back, color: ink),
+                    )
+                  else
+                    const SizedBox(),
+                  if (page.onClose != null) TextButton(onPressed: page.onClose, child: const Text('Close')),
+                ],
+              ),
+            ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(24, page.onBack == null ? 28 : 10, 24, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Column(
+                    key: _top,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(page.title, style: heading.copyWith(fontSize: 32, height: 1.15)),
+                      ),
+                      if (page.text != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: Text(page.text!, style: body.copyWith(fontSize: 17, height: 1.4)),
+                        ),
+                      const SizedBox(height: 26),
+                      ...page.children,
+                    ],
+                  ),
+                  if (!fixed) Padding(padding: const EdgeInsets.only(top: 12, bottom: 12), child: base),
+                ],
+              ),
+            ),
+          ),
+          if (fixed) Padding(padding: const EdgeInsets.fromLTRB(24, 12, 24, 24), child: base),
+        ],
+      );
+      if (page.pose == null) return column;
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          column,
+          Guide(pose: page.pose!, top: _top, base: _base, button: _base, spot: page.spot),
+        ],
+      );
+    },
+  );
+}
+
 /// The bordered surface everything in setup sits on.
 class SetupBox extends StatelessWidget {
   const SetupBox({
@@ -170,6 +189,7 @@ class SetupBox extends StatelessWidget {
     required this.child,
     this.filled = false,
     this.faint = false,
+    this.color,
     this.radius = 14,
     this.spot,
     this.onTap,
@@ -177,6 +197,9 @@ class SetupBox extends StatelessWidget {
   final Widget child;
   final bool filled;
   final bool faint;
+
+  /// Instead of the colour that [filled] gives.
+  final Color? color;
   final double radius;
 
   /// Put on the lower right edge, where the guide's finger goes.
@@ -188,7 +211,7 @@ class SetupBox extends StatelessWidget {
     fit: StackFit.passthrough,
     children: [
       Material(
-        color: filled ? lilacSoft : Colors.white,
+        color: color ?? (filled ? lilacSoft : Colors.white),
         animationDuration: const Duration(milliseconds: 180),
         shape: RoundedRectangleBorder(
           side: BorderSide(color: faint ? const Color(0xFFBDBDBD) : ink, width: 2.5),
@@ -202,40 +225,6 @@ class SetupBox extends StatelessWidget {
   );
 }
 
-/// One of several to choose from.
-class Choice extends StatelessWidget {
-  const Choice({super.key, required this.name, required this.chosen, this.spot, this.onTap});
-  final String name;
-  final bool chosen;
-  final GlobalKey? spot;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: Semantics(
-      button: onTap != null,
-      selected: chosen,
-      child: SetupBox(
-        filled: chosen,
-        faint: !chosen,
-        spot: spot,
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          child: Row(
-            children: [
-              Expanded(child: Text(name, style: strong)),
-              const SizedBox(width: 12),
-              chosen ? const Tick(size: 28) : const SignIcon(Sign.circle, size: 28, color: Color(0xFF8A8A8A)),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
 class Tick extends StatelessWidget {
   const Tick({super.key, required this.size, this.color = ink, this.mark = Colors.white});
   final double size;
@@ -244,14 +233,6 @@ class Tick extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Disc(size: size, color: color, icon: Sign.check, mark: mark);
-}
-
-class Mic extends StatelessWidget {
-  const Mic({super.key, required this.size});
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => _Disc(size: size, color: ink, icon: Sign.mic, mark: Colors.white);
 }
 
 class _Disc extends StatelessWidget {
@@ -270,51 +251,13 @@ class _Disc extends StatelessWidget {
   );
 }
 
-/// A sentence of which [said] words are written. The others keep their place, so nothing jumps.
-class Written extends StatelessWidget {
-  const Written(this.words, {super.key, required this.said, required this.style});
-  final String words;
-  final int said;
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) {
-    final all = words.split(' ');
-    final now = said.clamp(0, all.length);
-    return Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(text: all.take(now).join(' ')),
-          const TextSpan(
-            text: '|',
-            style: TextStyle(fontWeight: FontWeight.w300),
-          ),
-          TextSpan(
-            text: now == all.length ? '' : ' ${all.skip(now).join(' ')}',
-            style: const TextStyle(color: Colors.transparent),
-          ),
-        ],
-      ),
-      style: style,
-    );
-  }
-}
-
 /// The app's logo, the same line as its icon.
 class Logo extends StatelessWidget {
   const Logo({super.key, required this.width, this.color = ink});
   final double width;
   final Color color;
 
-  @override
-  Widget build(BuildContext context) => CustomPaint(size: Size(width, width * 50 / 71), painter: _LogoPainter(color));
-}
-
-class _LogoPainter extends CustomPainter {
-  const _LogoPainter(this.color);
-  final Color color;
-
-  static final _line =
+  static final line =
       drawing(
           'M23.2 45.75C24.717 39.859 26.167 34.25 27.85 34.25C29.533 34.25 30.983 39.859 32.5 45.75'
           'C34.017 51.641 35.467 57.25 37.15 57.25C38.833 57.25 40.283 51.641 41.8 45.75'
@@ -326,12 +269,20 @@ class _LogoPainter extends CustomPainter {
         ..lineTo(24.2, 73.75);
 
   @override
+  Widget build(BuildContext context) => CustomPaint(size: Size(width, width * 50 / 71), painter: _LogoPainter(color));
+}
+
+class _LogoPainter extends CustomPainter {
+  const _LogoPainter(this.color);
+  final Color color;
+
+  @override
   void paint(Canvas canvas, Size size) {
     canvas
       ..scale(size.width / 71)
       ..translate(-18.5, -29)
       ..drawPath(
-        _line,
+        Logo.line,
         Paint()
           ..color = color
           ..style = PaintingStyle.stroke

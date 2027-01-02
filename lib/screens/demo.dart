@@ -152,7 +152,7 @@ class Demo extends StatelessWidget {
                     child: AnimatedOpacity(
                       opacity: typing ? 1 : 0,
                       duration: const Duration(milliseconds: 220),
-                      child: _Bubble(talking: talking),
+                      child: DemoBubble(talking: talking),
                     ),
                   ),
                 ),
@@ -196,8 +196,8 @@ class _Heard extends StatelessWidget {
 }
 
 /// The bubble as it looks on the phone: the app's icon that opens into ✕, the voice, ✓.
-class _Bubble extends StatelessWidget {
-  const _Bubble({required this.talking});
+class DemoBubble extends StatelessWidget {
+  const DemoBubble({super.key, required this.talking});
   final bool talking;
 
   @override

@@ -26,6 +26,7 @@ class RealAppsTest : VoiceTest() {
         allowMicrophone()
         device.executeShellCommand("cmd connectivity airplane-mode enable")
         device.executeShellCommand("settings put secure show_ime_with_hard_keyboard 1")
+        device.executeShellCommand("appops set com.example.keyboard SYSTEM_ALERT_WINDOW allow")
         device.executeShellCommand("settings put secure enabled_accessibility_services $service")
         Thread.sleep(1000)
     }

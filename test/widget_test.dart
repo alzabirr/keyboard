@@ -21,6 +21,7 @@ void main() {
       'version': '1.0.0',
       'enabled': false,
       'selected': false,
+      'overlay': false,
       'bubble': false,
       'bubbleAllowed': false,
       'microphone': false,
@@ -87,26 +88,44 @@ void main() {
   }
 
   /// From the welcome page to the first permission.
-  Future<void> toPermissions(WidgetTester tester, String way) async {
+  Future<void> toPermissions(WidgetTester tester) async {
     await tap(tester, 'Get started');
+    expect(find.text('Wave Text turns your voice into text in every app'), findsOneWidget);
     await tap(tester, 'Next');
+    expect(find.textContaining('with the Bubble', findRichText: true), findsOneWidget);
+    await tap(tester, 'Next');
+    expect(find.text('How it works'), findsOneWidget);
+    await tap(tester, 'Next');
+    await tap(tester, 'Change language');
     await tap(tester, 'English');
     expect(phone['language'], 'en');
+    await tap(tester, 'Done');
+    expect(find.text('English'), findsOneWidget);
     await tap(tester, 'Next');
+    expect(find.text('Let Wave Text appear over other apps'), findsOneWidget);
+  }
+
+  /// The permissions of the bubble have no way around them.
+  Future<void> allowBubble(WidgetTester tester) async {
+    expect(find.text('Not now'), findsNothing);
+    phone['overlay'] = true;
+    await resume(tester);
+    expect(find.text('Turn on Wave Text'), findsOneWidget);
+    await tap(tester, 'Open settings');
+    await tap(tester, 'Agree');
+    phone.addAll({'bubble': true, 'bubbleAllowed': true});
+    await resume(tester);
+    expect(find.text('Let it hear you'), findsOneWidget);
+  }
+
+  /// The choice comes after the permissions.
+  Future<void> choose(WidgetTester tester, String way) async {
+    expect(find.text('How do you want to talk?'), findsOneWidget);
     await tap(tester, way);
-    await tap(tester, 'Next');
-    expect(find.text('See how it works'), findsOneWidget);
-    await tap(tester, 'Next');
-    expect(find.text('Your voice stays here'), findsOneWidget);
     await tap(tester, 'Next');
   }
 
-  Future<void> tryAndFinish(WidgetTester tester) async {
-    expect(find.text('Give it a try'), findsOneWidget);
-    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
-    await tester.enterText(find.byType(TextField), 'dummy');
-    await tester.pumpAndSettle();
-    await tap(tester, 'Next');
+  Future<void> finish(WidgetTester tester) async {
     expect(find.text('You’re all set'), findsOneWidget);
     expect(calls, isNot(contains('finishSetup')));
     await tap(tester, 'Finish');
@@ -122,8 +141,11 @@ void main() {
 
   testWidgets('setup follows the real state of the phone', (tester) async {
     await start(tester);
-    await toPermissions(tester, 'Voice keyboard');
-    await tap(tester, 'Open Android settings');
+    await toPermissions(tester);
+    await allowBubble(tester);
+    await tap(tester, 'Allow microphone');
+    await choose(tester, 'Voice keyboard');
+    await tap(tester, 'Open settings');
     expect(calls, contains('openKeyboardSettings'));
 
     // Coming back without turning it on stays there.
@@ -136,58 +158,105 @@ void main() {
 
     phone['selected'] = true;
     await resume(tester);
-    await tap(tester, 'Allow microphone');
-    await tryAndFinish(tester);
+    await finish(tester);
   });
 
   testWidgets('the bubble explains itself before Android settings open', (tester) async {
     await start(tester);
-    await toPermissions(tester, 'Floating bubble');
-    expect(find.text('Allow the bubble'), findsOneWidget);
+    await toPermissions(tester);
     await tap(tester, 'Open settings');
-    expect(find.textContaining('Accessibility permission. With it'), findsOneWidget);
+    expect(calls, contains('openOverlaySettings'));
+    // Coming back without allowing it stays there.
+    await resume(tester);
+    expect(find.text('Let Wave Text appear over other apps'), findsOneWidget);
+
+    phone['overlay'] = true;
+    await resume(tester);
+    expect(find.text('Turn on Wave Text'), findsOneWidget);
+    await tap(tester, 'Open settings');
+    expect(find.text('What Wave Text accesses'), findsOneWidget);
+    // A no leads back to the page before.
     await tap(tester, 'Not now');
+    expect(find.text('Turn on Wave Text'), findsOneWidget);
+    await tap(tester, 'Open settings');
     expect(calls, isNot(contains('openBubbleSettings')));
 
-    await tap(tester, 'Open settings');
-    await tap(tester, 'Agree and open settings');
+    await tap(tester, 'Agree');
     expect(calls, contains('openBubbleSettings'));
+    await resume(tester);
+    expect(find.text('What Wave Text accesses'), findsOneWidget);
 
-    phone.addAll({'bubble': true, 'bubbleAllowed': true});
+    phone.addAll({'overlay': true, 'bubble': true, 'bubbleAllowed': true});
     await resume(tester);
     await tap(tester, 'Allow microphone');
-    await tryAndFinish(tester);
+    await choose(tester, 'Floating bubble');
+    await finish(tester);
   });
 
-  testWidgets('back walks through setup, and skipping the try works', (tester) async {
+  testWidgets('the bubble asks for the microphone again once it is chosen', (tester) async {
     await start(tester);
-    await toPermissions(tester, 'Floating bubble');
-    phone.addAll({'bubble': true, 'bubbleAllowed': true, 'microphone': true});
+    await toPermissions(tester);
+    await allowBubble(tester);
+    await tap(tester, 'Not now');
+    await choose(tester, 'Floating bubble');
+    await tap(tester, 'Allow microphone');
+    await finish(tester);
+  });
+
+  testWidgets('the keyboard asks for the microphone again once it is chosen', (tester) async {
+    await start(tester);
+    await toPermissions(tester);
+    await allowBubble(tester);
+    await tap(tester, 'Not now');
+    await choose(tester, 'Voice keyboard');
+    await tap(tester, 'Allow microphone');
+    expect(find.text('Turn on the keyboard'), findsOneWidget);
+    phone.addAll({'enabled': true, 'selected': true});
     await resume(tester);
-    // Finished permissions are not shown again on the way back.
-    await tester.tap(find.byTooltip('Back'));
-    await tester.pumpAndSettle();
-    expect(find.text('Your voice stays here'), findsOneWidget);
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    expect(find.text('See how it works'), findsOneWidget);
-    await tap(tester, 'Next');
-    await tap(tester, 'Next');
-    await tap(tester, 'Skip');
-    await tap(tester, 'Finish');
-    expect(find.text('Ready when you are'), findsOneWidget);
+    await finish(tester);
   });
 
-  testWidgets('permissions can wait, and setup does not claim to be finished', (tester) async {
+  testWidgets('nobody goes back to a page of setup that is done', (tester) async {
     await start(tester);
-    await toPermissions(tester, 'Floating bubble');
+    Future<void> noWayBack(String title) async {
+      expect(find.byTooltip('Back'), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.fling(find.byType(Scaffold).last, const Offset(300, 0), 1000);
+      await tester.pumpAndSettle();
+      expect(find.text(title), findsOneWidget);
+    }
+
+    await tap(tester, 'Get started');
+    await noWayBack('Wave Text turns your voice into text in every app');
+    for (var i = 0; i < 3; i++) {
+      await tap(tester, 'Next');
+    }
+    await noWayBack('Select your language');
+    await tap(tester, 'Next');
+    await noWayBack('Let Wave Text appear over other apps');
+    phone.addAll({'overlay': true, 'bubble': true, 'bubbleAllowed': true});
+    await resume(tester);
+    await noWayBack('Let it hear you');
     await tap(tester, 'Not now');
-    expect(find.text('Let it hear you'), findsOneWidget);
+    await noWayBack('How do you want to talk?');
+    await choose(tester, 'Voice keyboard');
+    await noWayBack('Let it hear you');
     await tap(tester, 'Not now');
-    expect(find.text('Give it a try'), findsNothing);
+    await noWayBack('Turn on the keyboard');
+    await tap(tester, 'Not now');
+    await noWayBack('Almost there');
+  });
+
+  testWidgets('the microphone can wait, and setup does not claim to be finished', (tester) async {
+    await start(tester);
+    await toPermissions(tester);
+    await allowBubble(tester);
+    await tap(tester, 'Not now');
+    await choose(tester, 'Voice keyboard');
+    await tap(tester, 'Not now');
+    await tap(tester, 'Not now');
     expect(find.text('You’re all set'), findsNothing);
     expect(find.text('Almost there'), findsOneWidget);
-    expect(calls, isNot(contains('openBubbleSettings')));
     expect(calls, isNot(contains('allowMicrophone')));
     await tap(tester, 'Finish');
     expect(find.text('I can’t hear you'), findsOneWidget);
@@ -201,12 +270,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 40));
     await tester.tapAt(tester.getCenter(find.text('Get started')));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Use it in any app'), findsOneWidget);
+    expect(find.text('Wave Text turns your voice into text in every app'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('setup goes on where it was when Android closed the app', (tester) async {
-    phone['enabled'] = true;
+    phone.addAll({'enabled': true, 'microphone': true});
     await start(tester);
     expect(find.text('Make it your keyboard'), findsOneWidget);
   });
@@ -220,6 +289,8 @@ void main() {
     await tap(tester, 'See the introduction again');
     await tap(tester, 'Get started');
     await tap(tester, 'Next');
+    await tap(tester, 'Next');
+    await tap(tester, 'Next');
     await tap(tester, 'Close');
     expect(find.text('See the introduction again'), findsOneWidget);
   });
@@ -227,14 +298,13 @@ void main() {
   testWidgets('with full motion every setup page runs and stops cleanly', (tester) async {
     await tester.pumpWidget(const VoiceKeyboardApp());
     await afterOpening(tester);
-    expect(find.text('Talk instead of typing'), findsOneWidget);
+    expect(find.text('3x faster than typing'), findsOneWidget);
     await tester.tap(find.text('Get started'));
     for (final heading in [
-      'Use it in any app',
-      'Which language do you speak?',
-      'How do you want to talk?',
-      'See how it works',
-      'Your voice stays here',
+      'Wave Text turns your voice into text in every app',
+      'How it works',
+      'How it works',
+      'Select your language',
     ]) {
       for (var i = 0; i < 24; i++) {
         await tester.pump(const Duration(milliseconds: 500));
@@ -245,7 +315,7 @@ void main() {
       await tester.tap(find.text('Next'));
     }
     await tester.pump(const Duration(seconds: 3));
-    expect(find.text('Allow the bubble'), findsOneWidget);
+    expect(find.text('Let Wave Text appear over other apps'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -277,7 +347,7 @@ void main() {
   });
 
   testWidgets('switches on Home never lead back to setup', (tester) async {
-    phone.addAll({'bubble': true, 'bubbleAllowed': true, 'microphone': true, 'enabled': true});
+    phone.addAll({'overlay': true, 'bubble': true, 'bubbleAllowed': true, 'microphone': true, 'enabled': true});
     await start(tester);
     final bubble = find.widgetWithText(SwitchListTile, 'Floating bubble');
     final keyboard = find.widgetWithText(SwitchListTile, 'Voice keyboard');
@@ -323,11 +393,16 @@ void main() {
     ready();
     await start(tester);
     await tap(tester, 'Floating bubble');
-    expect(find.text('Allow the bubble'), findsOneWidget);
-    expect(find.textContaining('Step'), findsNothing);
+    expect(find.text('Let Wave Text appear over other apps'), findsOneWidget);
+    phone['overlay'] = true;
+    await resume(tester);
+    expect(find.text('Turn on Wave Text'), findsOneWidget);
     await tap(tester, 'Open settings');
-    expect(find.textContaining('Accessibility permission'), findsOneWidget);
-    phone.addAll({'bubble': true, 'bubbleAllowed': true});
+    expect(find.text('What Wave Text accesses'), findsOneWidget);
+    expect(find.textContaining('Step'), findsNothing);
+    await tap(tester, 'Agree');
+    expect(calls, contains('openBubbleSettings'));
+    phone.addAll({'overlay': true, 'bubble': true, 'bubbleAllowed': true});
     await resume(tester);
     expect(find.text('Hidden while the voice keyboard is on'), findsOneWidget);
   });
@@ -367,6 +442,9 @@ void main() {
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
     }
+    // The switch is at the top of the list, which was scrolled down.
+    await tester.drag(find.byType(ListView).last, const Offset(0, 2000));
+    await tester.pumpAndSettle();
     await tap(tester, 'Dark mode');
     expect(page(), Colors.white);
   });
@@ -450,12 +528,15 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await start(tester);
-    await toPermissions(tester, 'Voice keyboard');
-    for (final given in ['enabled', 'selected', 'microphone']) {
+    await toPermissions(tester);
+    await allowBubble(tester);
+    await tap(tester, 'Allow microphone');
+    await choose(tester, 'Voice keyboard');
+    for (final given in ['enabled', 'selected']) {
       phone[given] = true;
       await resume(tester);
     }
-    await tryAndFinish(tester);
+    await finish(tester);
     for (final tab in ['Home', 'Language', 'Settings']) {
       await openTab(tester, tab);
       await tester.drag(find.byType(ListView), const Offset(0, -3000));

@@ -17,6 +17,7 @@ class KeyboardStatus {
     required this.version,
     required this.enabled,
     required this.selected,
+    required this.overlay,
     required this.bubble,
     required this.bubbleAllowed,
     required this.microphone,
@@ -30,9 +31,14 @@ class KeyboardStatus {
   final String version;
   final bool enabled;
   final bool selected;
+
+  /// Android lets the app show something over other apps.
+  final bool overlay;
+
+  /// Wanted, with everything that Android has to allow for it.
   final bool bubble;
 
-  /// The user agreed and Android allows it, so the bubble needs only its switch.
+  /// The user agreed to Accessibility and Android allows it.
   final bool bubbleAllowed;
   final bool microphone;
   final Language language;
@@ -88,6 +94,7 @@ class KeyboardModel extends ChangeNotifier with WidgetsBindingObserver {
       version: data['version']! as String,
       enabled: data['enabled']! as bool,
       selected: data['selected']! as bool,
+      overlay: data['overlay']! as bool,
       bubble: data['bubble']! as bool,
       bubbleAllowed: data['bubbleAllowed']! as bool,
       microphone: data['microphone']! as bool,
@@ -99,6 +106,7 @@ class KeyboardModel extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> openKeyboardSettings() => _channel.invokeMethod('openKeyboardSettings');
+  Future<void> openOverlaySettings() => _channel.invokeMethod('openOverlaySettings');
   Future<void> openBubbleSettings() => _channel.invokeMethod('openBubbleSettings');
 
   Future<void> finishSetup() async {

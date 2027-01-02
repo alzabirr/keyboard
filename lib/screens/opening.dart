@@ -3,20 +3,29 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../motion.dart';
-import '../style.dart';
 import 'step.dart';
 
 /// Plays once when the app opens: a voice wave runs across the screen, gathers into the logo,
 /// and the logo flies to its place on the page. A touch goes straight to the flight.
 class Opening extends StatefulWidget {
-  const Opening({super.key, required this.ready, required this.page, required this.shade, required this.child});
+  const Opening({
+    super.key,
+    required this.ready,
+    required this.page,
+    required this.color,
+    required this.ink,
+    required this.child,
+  });
 
   /// The first page is known and stands under the wave.
   final bool ready;
 
   /// A page the keyboard asked for. It opens at once, without the wave.
   final ValueNotifier<String?> page;
-  final Shade shade;
+
+  /// Of the first page, and of the wave on it.
+  final Color color;
+  final Color ink;
   final Widget child;
 
   @override
@@ -124,8 +133,8 @@ class _OpeningState extends State<Opening> with SingleTickerProviderStateMixin {
             builder: (context, _) => CustomPaint(
               painter: OpeningPainter(
                 time: _controller.value * _seconds,
-                page: widget.shade.page,
-                ink: widget.shade.ink,
+                page: widget.color,
+                ink: widget.ink,
                 target: _target,
               ),
             ),

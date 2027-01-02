@@ -259,7 +259,7 @@ void _open(BuildContext context, Widget page) =>
 /// One tap when Android already allows it. Otherwise shows what is missing.
 void _turnOn(BuildContext context, KeyboardModel model, Way way) {
   final status = model.status!;
-  if (way == Way.bubble && status.bubbleAllowed) {
+  if (way == Way.bubble && status.bubbleAllowed && status.overlay) {
     model.switchBubble(true);
   } else if (way == Way.keyboard && status.enabled) {
     model.chooseKeyboard();
